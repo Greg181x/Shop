@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>BloxBolt — Gaming Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ═════ CUSTOM GLOW EFFECT FOR ITEM CARDS ═════ */
+.item-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 30%;
+  background: linear-gradient(to bottom, rgba(59,158,255,0.45), transparent 90%);
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  pointer-events: none;
+  opacity: 1;
+  filter: blur(12px);
+  z-index: 1;
+}
+.item-card .card-img-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 10%, rgba(59,158,255,0.35), transparent 75%);
+  pointer-events: none;
+  z-index: 1;
+}
+.item-card:hover {
+  border-color: var(--blue) !important;
+  box-shadow: 0 0 20px rgba(59,158,255,0.25);
+}
+
+:root {
+  --bg:#0c0e14; --bg2:#10131a; --bg3:#13161f;
+  --surface:#161b26; --surface2:#1c2133; --surface3:#202638;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --blue:#3b9eff; --blue2:#2b8aee; --blue-glow:rgba(59,158,255,0.5);
+  --text:#e8eaf2; --text2:#8b90a8; --muted:#4a4f64;
+  --red:#ff4d6d; --green:#3dd68c; --orange:#ff9944; --yellow:#ffd166;
+  --c-common:#8b90a8; --c-uncommon:#5d8af0; --c-rare:#3dd68c;
+  --c-ultra:#b06aff; --c-legendary:#ffd166; --c-neon:#ff7a3d;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--muted);border-radius:3px}
+
+@keyframes pulse-dot {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.5;transform:scale(1.3)}
+}
+@keyframes slideInActivity {
+  from{opacity:0;transform:translateY(-6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes countFlash {
+  0%{color:var(--green)}
+  100%{color:inherit}
+}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex}
+
+/* ── HEADER ── */
+header{background:var(--bg2);border-bottom:1px solid var(--border);height:54px;display:flex;align-items:center;padding:0 1.5rem;gap:1rem;position:sticky;top:0;z-index:200}
+.logo{font-size:1.1rem;font-weight:800;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:0.5rem;margin-right:0.5rem;cursor:pointer}
+.logo-box{width:28px;height:28px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;box-shadow:0 0 12px var(--blue-glow)}
+nav{display:flex;gap:0.1rem;flex:1}
+nav a{display:flex;align-items:center;gap:0.3rem;padding:0.32rem 0.75rem;border-radius:6px;color:var(--text2);text-decoration:none;font-size:0.82rem;font-weight:500;transition:all .15s;cursor:pointer}
+nav a:hover,nav a.active{color:var(--text);background:var(--surface2)}
+nav a .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.header-actions{display:flex;align-items:center;gap:0.5rem;margin-left:auto}
+.btn-login{padding:0.35rem 0.85rem;background:transparent;border:none;color:var(--text2);font-family:'Outfit',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;border-radius:6px;transition:all .15s}
+.btn-login:hover{color:var(--text);background:var(--surface)}
+.btn-signup{padding:0.35rem 0.9rem;background:var(--blue);border:none;color:#fff;font-family:'Outfit',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;border-radius:6px;transition:all .15s}
+.btn-signup:hover{background:var(--blue2);box-shadow:0 0 14px var(--blue-glow)}
+.header-user{display:flex;align-items:center;gap:0.6rem;cursor:pointer}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700}
+
+/* POST-LOGIN BALANCE BAR */
+.balance-bar{display:flex;align-items:center;gap:0.4rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.22rem 0.4rem 0.22rem 0.6rem;height:34px}
+.balance-bar .bal-icon{color:var(--blue);font-size:0.9rem;font-weight:800;display:flex;align-items:center}
+.balance-bar .bal-amount{font-size:0.88rem;font-weight:800;color:var(--text);white-space:nowrap}
+.balance-bar .bal-amount .bal-cents{font-size:0.72rem;color:var(--text2);font-weight:600}
+.balance-bar .bal-add{width:24px;height:24px;background:var(--blue);border:none;border-radius:5px;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;font-weight:700;transition:all .15s;margin-left:0.25rem}
+.balance-bar .bal-add:hover{background:var(--blue2);box-shadow:0 0 8px var(--blue-glow)}
+.cart-icon-btn{width:32px;height:32px;background:var(--surface);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);position:relative;transition:all .15s}
+.cart-icon-btn:hover{border-color:var(--border2);color:var(--text)}
+.cart-icon-btn .cart-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:var(--blue);border-radius:50%;border:2px solid var(--bg2)}
+.user-avatar-btn{width:32px;height:32px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px solid var(--border2);transition:border-color .15s;flex-shrink:0}
+.user-avatar-btn:hover{border-color:var(--blue)}
+.user-avatar-btn img{width:100%;height:100%;object-fit:cover}
+.user-avatar-btn .avatar-fallback{width:100%;height:100%;background:linear-gradient(135deg,#ff6b35,#f7931a);display:flex;align-items:center;justify-content:center;font-size:0.85rem}
+.chevron-btn{width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;transition:color .15s}
+.chevron-btn:hover{color:var(--text)}
+
+/* ── LAYOUT ── */
+.layout{display:flex;flex:1}
+.sidebar{width:210px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:1.25rem 1rem;overflow-y:auto}
+.main-content{flex:1;overflow-x:hidden}
+
+/* ── SIDEBAR ── */
+.filter-section{margin-bottom:1.4rem}
+.filter-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text2);margin-bottom:0.7rem;display:flex;align-items:center;justify-content:space-between}
+.filter-title span{cursor:pointer;font-size:0.9rem;color:var(--muted)}
+
+/* DUAL RANGE SLIDER */
+.price-row{display:flex;gap:0.4rem;margin-bottom:0.7rem}
+.price-input-box{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.35rem 0.55rem;display:flex;align-items:center;gap:0.3rem}
+.price-input-box .pi-dollar{color:var(--blue);font-size:0.82rem;font-weight:700}
+.price-input-box input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.82rem;font-weight:600;width:0;min-width:0}
+.price-input-box input::placeholder{color:var(--muted)}
+.dual-range-wrap{position:relative;height:28px;display:flex;align-items:center;margin:0.2rem 0 0.3rem}
+.dual-range-track{position:absolute;left:0;right:0;height:4px;background:var(--surface3);border-radius:2px}
+.dual-range-fill{position:absolute;height:4px;background:var(--blue);border-radius:2px}
+.dual-range-wrap input[type=range]{position:absolute;width:100%;height:4px;background:transparent;-webkit-appearance:none;appearance:none;pointer-events:none;outline:none}
+.dual-range-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2.5px solid var(--blue);cursor:pointer;pointer-events:all;box-shadow:0 2px 8px rgba(59,158,255,0.35);transition:box-shadow .15s,transform .15s}
+.dual-range-wrap input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2.5px solid var(--blue);cursor:pointer;pointer-events:all;box-shadow:0 2px 8px rgba(59,158,255,0.35)}
+.dual-range-wrap input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 2px 14px rgba(59,158,255,0.55);transform:scale(1.1)}
+
+.check-item{display:flex;align-items:center;gap:0.5rem;padding:0.25rem 0;cursor:pointer;font-size:0.8rem;color:var(--text2);border-radius:5px;transition:color .15s}
+.check-item:hover{color:var(--text)}
+.check-box{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--border2);background:transparent;flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:0.6rem}
+.check-box.checked{background:var(--blue);border-color:var(--blue);color:#fff}
+.prop-badge{width:14px;height:14px;border-radius:3px;font-size:0.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rarity-bar{width:3px;height:14px;border-radius:2px;flex-shrink:0}
+.radio-item{display:flex;align-items:center;gap:0.5rem;padding:0.22rem 0;cursor:pointer;font-size:0.8rem;color:var(--text2);transition:color .15s}
+.radio-item:hover{color:var(--text)}
+.radio-dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.radio-dot.checked{border-color:var(--blue)}
+.radio-dot.checked::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue);display:block}
+.age-pills{display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem}
+.age-pill{padding:0.2rem 0.5rem;background:var(--surface);border:1px solid var(--border);border-radius:20px;font-size:0.7rem;color:var(--text2);cursor:pointer;transition:all .15s}
+.age-pill:hover,.age-pill.active{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.sidebar-badge{min-width:16px;height:16px;background:var(--surface3);border-radius:4px;font-size:0.62rem;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;padding:0 3px;margin-left:auto}
+
+/* ── HERO BANNER ── */
+.hero-banner{margin:1.25rem 1.25rem 0;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1a2535 0%,#0f1c35 40%,#162535 70%,#1a2040 100%);padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem;border:1px solid var(--border);position:relative;min-height:88px}
+.hero-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(59,158,255,0.12) 0%,transparent 70%)}
+.hero-icon{width:52px;height:52px;border-radius:10px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,#ff6b35,#f7c948);display:flex;align-items:center;justify-content:center;font-size:1.8rem}
+.hero-text h2{font-size:1.2rem;font-weight:800;color:var(--text);margin-bottom:0.2rem}
+.hero-text p{font-size:0.8rem;color:var(--text2)}
+
+/* ── SEARCH & FILTERS BAR ── */
+.search-bar-wrap{padding:0.9rem 1.25rem 0}
+.search-row{display:flex;gap:0.6rem;align-items:center}
+.search-game-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#ff6b35,#f7c948);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;cursor:pointer}
+.search-input-wrap{flex:1;position:relative}
+.search-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.55rem 1rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.85rem;outline:none;transition:border-color .15s}
+.search-input:focus{border-color:var(--blue)}
+.search-input::placeholder{color:var(--muted)}
+.sort-btn{display:flex;align-items:center;gap:0.4rem;padding:0.55rem 0.9rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'Outfit',sans-serif;font-size:0.8rem;cursor:pointer;white-space:nowrap;transition:all .15s}
+.sort-btn:hover{border-color:var(--border2);color:var(--text)}
+.refresh-btn{width:36px;height:36px;background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:0.9rem;transition:all .15s;flex-shrink:0}
+.refresh-btn:hover{border-color:var(--border2);color:var(--text)}
+
+/* ── FILTER PILLS ── */
+.pills-row{display:flex;gap:0.4rem;padding:0.7rem 1.25rem;overflow-x:auto;scrollbar-width:none}
+.pills-row::-webkit-scrollbar{display:none}
+.pill{padding:0.28rem 0.75rem;border-radius:20px;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;border:1px solid var(--border);background:var(--surface);color:var(--text2)}
+.pill:hover{border-color:var(--border2);color:var(--text)}
+.pill.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ── ITEMS GRID ── */
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:0.75rem;padding:0 1.25rem 1.25rem}
+.item-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.item-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.4)}
+.card-img-wrap{aspect-ratio:1;background:linear-gradient(135deg,#1a2030,#0f1520);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;font-size:3rem}
+.card-img-wrap::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(59,158,255,0.08),transparent 70%)}
+.card-bookmark{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:5px;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--text2);border:1px solid var(--border);transition:all .15s;z-index:2}
+.card-bookmark:hover{color:var(--yellow);border-color:var(--yellow)}
+.card-bookmark.wishlisted{color:var(--yellow);border-color:var(--yellow);background:rgba(255,209,102,0.15)}
+.card-body{padding:0.6rem}
+.card-category{display:flex;align-items:center;gap:0.25rem;font-size:0.66rem;color:var(--text2);margin-bottom:0.25rem}
+.card-category-dot{width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.card-name{font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:0.35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-price{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:0.5rem}
+.card-price span{color:var(--blue);font-size:0.75rem;margin-right:1px}
+.card-actions{display:flex;gap:0.4rem}
+.btn-buy{flex:1;padding:0.38rem;background:var(--blue);border:none;border-radius:6px;color:#fff;font-family:'Outfit',sans-serif;font-size:0.76rem;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-buy:hover{background:var(--blue2)}
+.btn-cart{width:30px;height:28px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.75rem;color:var(--text2);transition:all .15s}
+.btn-cart:hover{border-color:var(--border2);color:var(--text)}
+.out-of-stock .btn-buy{background:var(--surface2);color:var(--muted);cursor:not-allowed}
+.rarity-indicator{position:absolute;top:0;left:0;right:0;height:2px}
+
+/* ── REVIEWS SECTION ── */
+.reviews-section{padding:3rem 1.25rem;background:var(--bg2);border-top:1px solid var(--border);margin-top:1rem}
+.reviews-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:gap}
+.reviews-title h2{font-size:2rem;font-weight:800}
+.reviews-title h2 span{color:var(--blue)}
+.trustpilot-badge{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;display:flex;align-items:center;gap:0.5rem}
+.tp-star{color:var(--yellow);font-size:0.9rem}
+.tp-info strong{font-size:0.9rem;font-weight:700}
+.tp-info small{font-size:0.7rem;color:var(--text2);display:block}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.review-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;transition:border-color .15s}
+.review-card:hover{border-color:var(--border2)}
+.review-card.featured{border-color:var(--blue);background:var(--surface2)}
+.reviewer{display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem}
+.reviewer-avatar{width:32px;height:32px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:0.8rem;overflow:hidden}
+.reviewer-name{font-size:0.82rem;font-weight:700}
+.reviewer-stars{display:flex;gap:1px;margin-left:auto}
+.reviewer-stars span{color:var(--yellow);font-size:0.72rem}
+.reviewer-country{font-size:0.7rem;color:var(--text2)}
+.review-text{font-size:0.77rem;color:var(--text2);line-height:1.5}
+
+/* ── FOOTER ── */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:2rem 1.5rem 1.5rem}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2rem;margin-bottom:1.5rem}
+.footer-brand .logo{font-size:1rem;margin-bottom:0.5rem;display:inline-flex}
+.footer-brand p{font-size:0.77rem;color:var(--text2);line-height:1.6}
+.footer-col h4{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text2);margin-bottom:0.75rem}
+.footer-col a{display:block;font-size:0.8rem;color:var(--text2);text-decoration:none;margin-bottom:0.4rem;transition:color .15s;cursor:pointer}
+.footer-col a:hover{color:var(--text)}
+.footer-socials{display:flex;gap:0.5rem}
+.social-icon{width:32px;height:32px;background:var(--surface);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;cursor:pointer;transition:all .15s}
+.social-icon:hover{border-color:var(--border2);background:var(--surface2)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1rem;display:flex;align-items:center;justify-content:space-between}
+.footer-bottom p{font-size:0.75rem;color:var(--muted)}
+.footer-logo-small{font-size:0.8rem;font-weight:800;color:var(--text2);display:flex;align-items:center;gap:0.3rem}
+.footer-logo-small .logo-box{width:18px;height:18px;font-size:0.55rem;border-radius:4px}
+
+/* ══════════════════════════════
+   AFFILIATE PAGE
+══════════════════════════════ */
+.page-body{flex:1;padding:1.5rem}
+.aff-hero{background:linear-gradient(135deg,#0f1b35 0%,#0c1a30 50%,#0f1525 100%);border-radius:12px;border:1px solid var(--border);padding:2rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.aff-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(59,158,255,0.15),transparent 60%)}
+.aff-hero-text h1{font-size:1.8rem;font-weight:900;margin-bottom:0.5rem}
+.aff-hero-text p{font-size:0.85rem;color:var(--text2);max-width:420px;line-height:1.6}
+.aff-dollar{width:80px;height:80px;border-radius:50%;background:rgba(59,158,255,0.15);border:2px solid rgba(59,158,255,0.3);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;position:relative;z-index:1}
+.btn-partner{display:inline-flex;align-items:center;gap:0.4rem;margin-top:1rem;padding:0.6rem 1.2rem;background:var(--blue);border:none;color:#fff;font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:700;border-radius:8px;cursor:pointer;transition:all .15s}
+.btn-partner:hover{background:var(--blue2);box-shadow:0 0 16px var(--blue-glow)}
+.aff-cards-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.aff-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem;position:relative;overflow:hidden}
+.aff-card h3{font-size:0.9rem;font-weight:700;margin-bottom:0.4rem}
+.aff-card p{font-size:0.78rem;color:var(--text2);line-height:1.5}
+.aff-card-icon{position:absolute;bottom:-10px;right:-10px;font-size:3rem;opacity:0.07}
+.aff-ref-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin-bottom:1.5rem}
+.aff-ref-section h3{font-size:0.85rem;font-weight:700;margin-bottom:1rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em}
+.ref-row{display:flex;gap:1rem;align-items:flex-end}
+.ref-field{flex:1}
+.ref-label{font-size:0.72rem;color:var(--text2);margin-bottom:0.35rem}
+.ref-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:0.5rem 0.75rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.82rem;outline:none;display:flex;align-items:center;gap:0.4rem}
+.ref-input-row{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.ref-input-row input{flex:1;background:transparent;border:none;padding:0.5rem 0.75rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.82rem;outline:none}
+.ref-input-row .ref-prefix{padding:0.5rem 0.5rem 0.5rem 0.75rem;color:var(--blue);font-size:0.82rem}
+.btn-save{padding:0.5rem 1.1rem;background:var(--blue);border:none;border-radius:7px;color:#fff;font-family:'Outfit',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+.btn-save:hover{background:var(--blue2)}
+.aff-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;align-items:center;justify-content:space-between}
+.stat-label{font-size:0.72rem;color:var(--text2);margin-bottom:0.25rem}
+.stat-value{font-size:1.4rem;font-weight:800}
+.stat-icon{width:36px;height:36px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.chart-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.chart-header h3{font-size:0.9rem;font-weight:700}
+.chart-header p{font-size:0.75rem;color:var(--text2)}
+.chart-controls{display:flex;gap:0.5rem}
+.chart-ctrl{padding:0.3rem 0.7rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:0.72rem;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:0.3rem}
+.chart-ctrl:hover{border-color:var(--border2);color:var(--text)}
+.chart-area{height:200px;position:relative;overflow:hidden}
+.chart-area svg{width:100%;height:100%}
+
+/* ══════════════════════════════
+   WALLET / DEPOSIT PAGE
+══════════════════════════════ */
+.wallet-modal-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem}
+.wallet-modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;width:640px;max-width:100%}
+.wallet-sidebar{width:160px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:1rem}
+.wallet-sidebar-header{display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem}
+.wallet-icon-box{width:22px;height:22px;border-radius:5px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:0.7rem}
+.wallet-sidebar-header span{font-size:0.88rem;font-weight:700}
+.balance-badge{background:rgba(59,158,255,0.15);border:1px solid rgba(59,158,255,0.3);border-radius:6px;padding:0.2rem 0.5rem;font-size:0.75rem;color:var(--blue);font-weight:700;margin-left:auto}
+.wallet-tabs{display:flex;gap:0.3rem;margin-bottom:1rem}
+.wallet-tab{flex:1;padding:0.35rem;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:'Outfit',sans-serif;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all .15s;text-align:center}
+.wallet-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.wallet-method{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.6rem;border-radius:8px;cursor:pointer;transition:all .15s;margin-bottom:0.3rem;border:1px solid transparent}
+.wallet-method:hover{background:var(--surface2)}
+.wallet-method.active{background:var(--surface2);border-color:var(--border2)}
+.method-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0}
+.method-info{flex:1;min-width:0}
+.method-name{font-size:0.78rem;font-weight:600}
+.method-sub{font-size:0.65rem;color:var(--text2)}
+.wallet-main{flex:1;padding:1.25rem}
+.wallet-main h3{font-size:0.95rem;font-weight:700;margin-bottom:1rem}
+.form-label-sm{font-size:0.72rem;color:var(--text2);margin-bottom:0.3rem;display:block}
+.select-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:0.5rem 0.75rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.82rem;outline:none;appearance:none;cursor:pointer;margin-bottom:0.75rem}
+.crypto-info-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0.75rem;display:flex;gap:0.75rem;margin-bottom:0.75rem}
+.qr-placeholder{width:50px;height:50px;background:var(--surface2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.crypto-instructions{font-size:0.75rem;color:var(--text2);line-height:1.5}
+.crypto-instructions strong{color:var(--text)}
+.min-deposit{color:var(--yellow);font-weight:600}
+.address-row{display:flex;align-items:center;gap:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:0.45rem 0.75rem}
+.address-text{flex:1;font-size:0.72rem;color:var(--text2);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn{width:24px;height:24px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.7rem;color:var(--text2);transition:all .15s;flex-shrink:0}
+.copy-btn:hover{color:var(--blue);border-color:var(--blue)}
+.secure-note{font-size:0.7rem;color:var(--muted);margin-top:0.75rem;line-height:1.5}
+
+/* ══════════════════════════════
+   AUTH PAGE
+══════════════════════════════ */
+.auth-page{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem}
+.auth-card{width:700px;max-width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;min-height:520px}
+.auth-left{width:240px;flex-shrink:0;background:linear-gradient(160deg,#3b5bdb,#5c7cfa,#7048c1);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.auth-left-letter{font-size:5rem;font-weight:900;color:rgba(255,255,255,0.9);position:relative;z-index:1}
+.auth-right{flex:1;padding:2rem}
+.auth-logo{width:36px;height:36px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:0.95rem;font-weight:800;color:#fff;margin:0 auto 1rem;box-shadow:0 0 20px var(--blue-glow)}
+.auth-right h2{font-size:1.2rem;font-weight:800;text-align:center;margin-bottom:1.25rem}
+.auth-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.85rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.83rem;outline:none;margin-bottom:0.6rem;transition:border-color .15s}
+.auth-input:focus{border-color:var(--blue)}
+.auth-input::placeholder{color:var(--muted)}
+.auth-input-wrap{position:relative;margin-bottom:0.6rem}
+.auth-input-wrap .auth-input{margin-bottom:0}
+.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.85rem}
+.auth-check-row{display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;font-size:0.78rem;color:var(--text2)}
+.auth-check{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--border2);cursor:pointer;flex-shrink:0}
+.auth-check.checked{background:var(--blue);border-color:var(--blue)}
+.auth-check-row a{color:var(--blue);text-decoration:none}
+.btn-auth-primary{width:100%;padding:0.65rem;background:var(--blue);border:none;border-radius:8px;color:#fff;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;margin-bottom:0.75rem;transition:all .15s}
+.btn-auth-primary:hover{background:var(--blue2);box-shadow:0 0 16px var(--blue-glow)}
+.btn-auth-secondary{width:100%;padding:0.6rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;margin-bottom:0.5rem;transition:all .15s}
+.btn-auth-secondary:hover{background:var(--surface3);border-color:var(--border2)}
+.auth-divider{text-align:center;font-size:0.75rem;color:var(--muted);margin:0.5rem 0}
+.social-btns{display:flex;justify-content:center;gap:0.75rem;margin-bottom:0.75rem}
+.social-btn{width:36px;height:36px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.9rem;transition:all .15s}
+.social-btn:hover{background:var(--surface3);border-color:var(--border2)}
+.btn-to-market{width:100%;padding:0.5rem;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'Outfit',sans-serif;font-size:0.82rem;cursor:pointer;transition:all .15s}
+.btn-to-market:hover{background:var(--surface);color:var(--text)}
+
+/* ══════════════════════════════
+   USER PROFILE
+══════════════════════════════ */
+.profile-hero{background:linear-gradient(135deg,#1a1a35 0%,#0f1a35 100%);border-bottom:1px solid var(--border);padding:1.5rem 2rem;position:relative;overflow:hidden;min-height:120px}
+.profile-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(100,80,200,0.2),transparent 60%)}
+.profile-info{display:flex;align-items:center;gap:1rem;position:relative;z-index:1}
+.profile-avatar{width:70px;height:70px;border-radius:12px;overflow:hidden;border:2px solid var(--border2);background:var(--surface)}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name h2{font-size:1.4rem;font-weight:800;margin-bottom:0.2rem}
+.profile-name p{font-size:0.8rem;color:var(--text2)}
+.profile-body{padding:1.25rem 2rem}
+.profile-tabs{display:flex;align-items:center;gap:0.3rem;margin-bottom:1.25rem}
+.profile-tab{padding:0.38rem 0.85rem;border-radius:7px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all .15s;color:var(--text2)}
+.profile-tab:hover{background:var(--surface);color:var(--text)}
+.profile-tab.active{background:var(--blue);color:#fff}
+.profile-tab.settings-tab{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem}
+.delete-btn{margin-left:auto;font-size:0.78rem;color:var(--red);background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;transition:opacity .15s}
+.delete-btn:hover{opacity:0.7}
+.txn-table{width:100%;border-collapse:collapse}
+.txn-table th{text-align:left;font-size:0.72rem;color:var(--text2);font-weight:600;padding:0 0.75rem 0.5rem;text-transform:uppercase;letter-spacing:0.05em}
+.txn-table td{padding:0.75rem;border-top:1px solid var(--border);font-size:0.82rem}
+.txn-method{display:flex;align-items:center;gap:0.6rem}
+.txn-method-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.85rem}
+.status-badge{padding:0.2rem 0.6rem;border-radius:20px;font-size:0.72rem;font-weight:600}
+.status-success{background:rgba(61,214,140,0.12);color:var(--green);border:1px solid rgba(61,214,140,0.25)}
+.status-processing{background:rgba(59,158,255,0.12);color:var(--blue);border:1px solid rgba(59,158,255,0.25)}
+.status-failed{background:rgba(255,77,109,0.12);color:var(--red);border:1px solid rgba(255,77,109,0.25)}
+.amount-cell{font-weight:700}
+.amount-cell .dollar{color:var(--blue);font-size:0.72rem}
+
+/* ══════════════════════════════
+   SETTINGS PAGE
+══════════════════════════════ */
+.settings-layout{display:flex;flex:1}
+.settings-sidebar{width:200px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:1rem 0.75rem}
+.settings-nav-item{display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;border-radius:7px;font-size:0.82rem;color:var(--text2);cursor:pointer;transition:all .15s;margin-bottom:0.1rem}
+.settings-nav-item:hover{background:var(--surface);color:var(--text)}
+.settings-nav-item.active{background:var(--blue);color:#fff}
+.settings-main{flex:1;overflow-y:auto}
+.settings-profile-header{background:linear-gradient(135deg,#0f1b30,#131520);border-bottom:1px solid var(--border);padding:1.25rem 2rem;display:flex;align-items:center;gap:1rem;position:relative;overflow:hidden}
+.settings-avatar-upload{width:60px;height:60px;border-radius:10px;background:var(--surface2);border:1.5px dashed var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;color:var(--text2);transition:all .15s}
+.settings-avatar-upload:hover{border-color:var(--blue);color:var(--blue)}
+.settings-profile-name h3{font-size:1.1rem;font-weight:800}
+.settings-profile-name p{font-size:0.78rem;color:var(--text2)}
+.settings-section{padding:1.25rem 2rem;border-bottom:1px solid var(--border)}
+.settings-section-title{display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:1rem}
+.settings-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.form-group{display:flex;flex-direction:column;gap:0.3rem}
+.form-group label{font-size:0.72rem;color:var(--text2)}
+.form-input-settings{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:0.5rem 0.75rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.82rem;outline:none;transition:border-color .15s;display:flex;align-items:center;gap:0.4rem}
+.form-input-settings input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.82rem;width:100%}
+.form-input-settings:focus-within{border-color:var(--blue)}
+
+/* ══════════════════════════════
+   SUPPORT PAGE
+══════════════════════════════ */
+.support-hero{padding:3rem 2rem;text-align:center;background:linear-gradient(180deg,rgba(59,158,255,0.05),transparent);position:relative;overflow:hidden;border-bottom:1px solid var(--border)}
+.support-hero h1{font-size:2.2rem;font-weight:900;margin-bottom:1rem}
+.support-search{max-width:480px;margin:0 auto;position:relative}
+.support-search input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.7rem 1rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.9rem;outline:none;transition:border-color .15s}
+.support-search input:focus{border-color:var(--blue)}
+.search-result-note{font-size:0.78rem;color:var(--text2);margin-top:0.5rem}
+.search-result-note span{color:var(--blue);font-weight:600}
+.support-body{padding:1.5rem 2rem;display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;max-width:900px;margin:0 auto}
+.accordion-item{background:var(--surface);border:1px solid var(--border);border-radius:9px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.accordion-item:hover{border-color:var(--border2)}
+.accordion-item.open{border-color:var(--blue)}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:0.85rem 1rem;font-size:0.83rem;font-weight:600}
+.accordion-arrow{font-size:0.7rem;color:var(--text2);transition:transform .2s}
+.accordion-item.open .accordion-arrow{transform:rotate(180deg)}
+.accordion-body{padding:0 1rem 0.85rem;font-size:0.78rem;color:var(--text2);line-height:1.7;display:none}
+.accordion-item.open .accordion-body{display:block}
+
+/* ══════════════════════════════
+   MODALS / OVERLAYS
+══════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:300;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:460px;max-width:95vw;max-height:90vh;overflow-y:auto;animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{padding:1.25rem 1.25rem 0;display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:1rem;font-weight:800}
+.modal-close{width:28px;height:28px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.8rem;color:var(--text2);transition:all .15s}
+.modal-close:hover{background:var(--surface3);color:var(--text)}
+.modal-body{padding:1.25rem}
+
+/* ══════════════════════════════
+   CART / WISHLIST PANELS
+══════════════════════════════ */
+.slide-panel{position:fixed;top:0;right:-420px;width:400px;height:100vh;background:var(--bg2);border-left:1px solid var(--border);z-index:250;transition:right .3s ease;display:flex;flex-direction:column}
+.slide-panel.open{right:0}
+.panel-header{padding:1.1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-header h3{font-size:0.95rem;font-weight:800}
+.panel-close{width:28px;height:28px;background:var(--surface);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.8rem;color:var(--text2)}
+.panel-close:hover{background:var(--surface2);color:var(--text)}
+.panel-body{flex:1;overflow-y:auto;padding:1rem}
+.panel-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:0.5rem;color:var(--text2);font-size:0.85rem;text-align:center}
+.panel-empty-icon{font-size:3rem;opacity:0.3;margin-bottom:0.5rem}
+.panel-footer{padding:1rem 1.25rem;border-top:1px solid var(--border)}
+.cart-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 0;border-bottom:1px solid var(--border)}
+.cart-item-img{width:46px;height:46px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.cart-item-name{font-size:0.85rem;font-weight:700}
+.cart-item-meta{font-size:0.72rem;color:var(--text2)}
+.cart-item-price{font-size:0.9rem;font-weight:700;margin-left:auto;white-space:nowrap}
+.cart-item-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.8rem;padding:0.2rem;transition:color .15s;margin-left:0.5rem}
+.cart-item-remove:hover{color:var(--red)}
+.cart-total-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem}
+.cart-total-label{font-size:0.82rem;color:var(--text2)}
+.cart-total-val{font-size:1.1rem;font-weight:800}
+.btn-checkout{width:100%;padding:0.65rem;background:var(--blue);border:none;border-radius:8px;color:#fff;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-checkout:hover{background:var(--blue2);box-shadow:0 0 16px var(--blue-glow)}
+
+/* ══════════════════════════════
+   DETAIL MODAL
+══════════════════════════════ */
+.detail-modal{width:600px}
+.detail-hero{background:linear-gradient(135deg,#1a2030,#0f1520);border-radius:10px;margin-bottom:1rem;padding:1.5rem;display:flex;align-items:center;gap:1.25rem}
+.detail-img{width:90px;height:90px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:3.5rem;flex-shrink:0}
+.detail-info h2{font-size:1.3rem;font-weight:800;margin-bottom:0.25rem}
+.detail-price{font-size:1.6rem;font-weight:900;color:var(--text)}
+.detail-price .dollar{color:var(--blue);font-size:1rem}
+.detail-tags{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem}
+.detail-tag{padding:0.2rem 0.55rem;background:var(--surface3);border-radius:20px;font-size:0.7rem;color:var(--text2)}
+.detail-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem;margin-bottom:1rem}
+.detail-stat{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.75rem;text-align:center}
+.detail-stat-val{font-size:1rem;font-weight:700;margin-bottom:0.1rem}
+.detail-stat-label{font-size:0.65rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em}
+.sparkline-wrap{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0.75rem;margin-bottom:1rem}
+.sparkline-title{font-size:0.72rem;color:var(--text2);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.06em;font-weight:600}
+.sparkline-svg{width:100%;height:60px}
+.detail-actions{display:flex;gap:0.5rem}
+.btn-detail-buy{flex:1;padding:0.65rem;background:var(--blue);border:none;border-radius:8px;color:#fff;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-detail-buy:hover{background:var(--blue2);box-shadow:0 0 14px var(--blue-glow)}
+.btn-detail-cart{padding:0.65rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-detail-cart:hover{background:var(--surface3);border-color:var(--border2)}
+
+/* ══════════════════════════════
+   TOAST
+══════════════════════════════ */
+#toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem}
+.toast{background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:0.65rem 1rem;font-size:0.82rem;font-weight:600;display:flex;align-items:center;gap:0.5rem;animation:toastIn .2s ease;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.fade-out{animation:toastOut .3s ease forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+
+/* ══════════════════════════════
+   SELL MODAL
+══════════════════════════════ */
+.sell-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+.sell-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:0.5rem 0.75rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:0.83rem;outline:none;transition:border-color .15s}
+.sell-input:focus{border-color:var(--blue)}
+.sell-input::placeholder{color:var(--muted)}
+.sell-label{font-size:0.72rem;color:var(--text2);margin-bottom:0.3rem;display:block}
+.sell-form-group{display:flex;flex-direction:column;margin-bottom:0.6rem}
+.sell-preview-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0.75rem;display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem}
+.sell-preview-emoji{font-size:1.8rem}
+.sell-preview-name{font-size:0.88rem;font-weight:700}
+.sell-preview-rarity{font-size:0.72rem;color:var(--text2)}
+.tag-row{display:flex;gap:0.4rem;flex-wrap:wrap}
+.tag-btn{padding:0.25rem 0.65rem;background:var(--surface);border:1px solid var(--border);border-radius:20px;font-size:0.75rem;color:var(--text2);cursor:pointer;transition:all .15s}
+.tag-btn:hover,.tag-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* UTILITY */
+.hidden{display:none!important}
+.fade{animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.no-results{text-align:center;padding:3rem 1rem;color:var(--text2)}
+.no-results-icon{font-size:3rem;opacity:0.3;margin-bottom:0.5rem}
+.no-results h3{font-size:1rem;font-weight:700;margin-bottom:0.3rem}
+</style>
+</head>
+<body>
+
+<!-- PAGE: MARKETPLACE -->
+<div class="page active" id="page-market">
+  <header>
+    <a class="logo" onclick="navigate('market')">
+      <div class="logo-box">B</div>BloxBolt
+    </a>
+    <nav>
+      <a onclick="navigate('market')" class="active" id="nav-market">
+        <span class="dot"></span> Home
+      </a>
+      <a onclick="navigate('market')" id="nav-market2">
+        <span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Market</span>
+      </a>
+      <a onclick="openSellModal()"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Instant Sell</span></a>
+      <a onclick="navigate('affiliate')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Affiliate</span></a>
+      <a onclick="navigate('deposit')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Deposit</span></a>
+    </nav>
+    <div class="header-actions" id="header-guest">
+      <button class="refresh-btn" onclick="document.querySelector('.search-input').value='';applyFilters()" title="Clear search"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+      <button class="btn-login" onclick="navigate('auth')">Log In</button>
+      <button class="btn-signup" onclick="navigate('auth')">Sign Up</button>
+    </div>
+    <div class="header-actions hidden" id="header-loggedin" style="gap:0.4rem">
+      <div class="balance-bar">
+        <span class="bal-icon">$</span>
+        <span class="bal-amount" id="header-balance">582<span class="bal-cents">.00</span></span>
+        <button class="bal-add" onclick="navigate('deposit')" title="Add funds">+</button>
+      </div>
+      <div class="cart-icon-btn" onclick="document.getElementById('cart-panel').classList.add('open')" title="Cart">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-dot" id="cart-dot" style="display:none"></span>
+      </div>
+      <div class="user-avatar-btn" onclick="navigate('profile')" title="Profile">
+        <div class="avatar-fallback">😎</div>
+      </div>
+      <div class="chevron-btn" onclick="navigate('profile')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div style="background:var(--blue);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;margin-bottom:1rem">1</div>
+      <div class="filter-section">
+        <div class="filter-title">Price <span onclick="resetPriceFilter()">−</span></div>
+        <div class="price-row">
+          <div class="price-input-box"><span class="pi-dollar">$</span><input type="number" id="price-min" placeholder="0" min="0" oninput="onPriceMinInput(this.value)"></div>
+          <div class="price-input-box"><span class="pi-dollar">$</span><input type="number" id="price-max" placeholder="10000" max="10000" oninput="onPriceMaxInput(this.value)"></div>
+        </div>
+        <div class="dual-range-wrap">
+          <div class="dual-range-track"></div>
+          <div class="dual-range-fill" id="dual-fill"></div>
+          <input type="range" id="range-min" min="0" max="10000" value="0" step="10" oninput="dualRangeMin(this.value)">
+          <input type="range" id="range-max" min="0" max="10000" value="10000" step="10" oninput="dualRangeMax(this.value)">
+        </div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-title">Properties <span>−</span></div>
+        <div class="check-item" onclick="toggleProp('common',this)"><div class="check-box" id="prop-common"></div><span class="prop-badge" style="background:#8b90a8;color:#fff">C</span>Common</div>
+        <div class="check-item" onclick="toggleProp('neon',this)"><div class="check-box" id="prop-neon"></div><span class="prop-badge" style="background:#ff7a3d;color:#fff">N</span>Neon</div>
+        <div class="check-item" onclick="toggleProp('mega',this)"><div class="check-box" id="prop-mega"></div><span class="prop-badge" style="background:#b06aff;color:#fff">M</span>Mega Neon</div>
+        <div class="check-item" onclick="toggleProp('flyable',this)"><div class="check-box" id="prop-flyable"></div><span class="prop-badge" style="background:#3b9eff;color:#fff">F</span>Flyable</div>
+        <div class="check-item" onclick="toggleProp('rideable',this)"><div class="check-box" id="prop-rideable"></div><span class="prop-badge" style="background:#3dd68c;color:#111">R</span>Rideable</div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-title">Type <span>−</span></div>
+        <div class="radio-item" onclick="setType('all',this)" id="type-all"><div class="radio-dot checked"></div>All</div>
+        <div class="radio-item" onclick="setType('legendary',this)" id="type-legendary"><div class="radio-dot"></div>Legendary</div>
+        <div class="radio-item" onclick="setType('ultra-rare',this)" id="type-ultra"><div class="radio-dot"></div>Ultra Rare</div>
+        <div class="radio-item" onclick="setType('rare',this)" id="type-rare"><div class="radio-dot"></div>Rare</div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-title">Rarity <span>−</span></div>
+        <div class="check-item" onclick="toggleRarity('common',this)"><div class="check-box" id="rar-common"></div><div class="rarity-bar" style="background:var(--c-common)"></div>Common<span class="sidebar-badge" id="cnt-common">0</span></div>
+        <div class="check-item" onclick="toggleRarity('uncommon',this)"><div class="check-box" id="rar-uncommon"></div><div class="rarity-bar" style="background:var(--c-uncommon)"></div>Uncommon<span class="sidebar-badge" id="cnt-uncommon">0</span></div>
+        <div class="check-item" onclick="toggleRarity('rare',this)"><div class="check-box" id="rar-rare"></div><div class="rarity-bar" style="background:var(--c-rare)"></div>Rare<span class="sidebar-badge" id="cnt-rare">0</span></div>
+        <div class="check-item" onclick="toggleRarity('ultra-rare',this)"><div class="check-box" id="rar-ultra"></div><div class="rarity-bar" style="background:var(--c-ultra)"></div>Ultra-Rare<span class="sidebar-badge" id="cnt-ultra">0</span></div>
+        <div class="check-item" onclick="toggleRarity('legendary',this)"><div class="check-box" id="rar-legendary"></div><div class="rarity-bar" style="background:var(--c-legendary)"></div>Legendary<span class="sidebar-badge" id="cnt-legendary">0</span></div>
+        <div class="check-item" onclick="toggleRarity('neon',this)"><div class="check-box" id="rar-neon"></div><div class="rarity-bar" style="background:var(--c-neon)"></div>Neon<span class="sidebar-badge" id="cnt-neon">0</span></div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-title">Age <span>−</span></div>
+        <div class="age-pills">
+          <div class="age-pill" onclick="toggleAge('Newborn',this)">Newborn</div>
+          <div class="age-pill" onclick="toggleAge('Junior',this)">Junior</div>
+          <div class="age-pill" onclick="toggleAge('Pre-Teen',this)">Pre-Teen</div>
+          <div class="age-pill" onclick="toggleAge('Teen',this)">Teen</div>
+          <div class="age-pill" onclick="toggleAge('Post-Teen',this)">Post-Teen</div>
+          <div class="age-pill" onclick="toggleAge('Full Grown',this)">Full Grown</div>
+          <div class="age-pill" onclick="toggleAge('Reborn',this)">Reborn</div>
+          <div class="age-pill" onclick="toggleAge('Twinkle',this)">Twinkle</div>
+          <div class="age-pill" onclick="toggleAge('Sparkle',this)">Sparkle</div>
+          <div class="age-pill" onclick="toggleAge('Flare',this)">Flare</div>
+          <div class="age-pill" onclick="toggleAge('Luminous',this)">Luminous</div>
+          <div class="age-pill" onclick="toggleAge('Sunshine',this)">Sunshine</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <div class="hero-banner">
+        <div class="hero-icon"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1" fill="currentColor"/><circle cx="17" cy="11" r="1" fill="currentColor"/><path d="M17 5H7a7 7 0 0 0 0 14h10a7 7 0 0 0 0-14z"/></svg></div>
+        <div class="hero-text"><h2>Adopt Me</h2><p>Buy and sell Adopt Me pets instantly with secure transactions</p></div>
+      </div>
+      <div class="search-bar-wrap">
+        <div class="search-row">
+          <div class="search-game-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1" fill="currentColor"/><circle cx="17" cy="11" r="1" fill="currentColor"/><path d="M17 5H7a7 7 0 0 0 0 14h10a7 7 0 0 0 0-14z"/></svg></div>
+          <div class="search-input-wrap"><input class="search-input" type="text" id="search" placeholder="Search for pets..." oninput="applyFilters()"></div>
+          <button class="sort-btn" onclick="toggleSort()"><span style="display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span> <span id="sort-label">Discount: Max</span> ▾</button>
+          <button class="refresh-btn" onclick="resetAllFilters()" title="Reset filters">↺</button>
+        </div>
+      </div>
+      <div class="pills-row">
+        <div class="pill active" onclick="setPill('all',this)" id="pill-all">All</div>
+        <div class="pill" onclick="setPill('legendary',this)" id="pill-legendary"><span style="display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Legendary</span></div>
+        <div class="pill" onclick="setPill('ultra-rare',this)" id="pill-ultra"><span style="display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3L8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Ultra-Rare</span></div>
+        <div class="pill" onclick="setPill('rare',this)" id="pill-rare"><span style="display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3L13.5 8.5L19 10L13.5 11.5L12 17L10.5 11.5L5 10L10.5 8.5Z"/></svg> Rare</span></div>
+        <div class="pill" onclick="setPill('neon',this)" id="pill-neon"><span style="display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg> Neon</span></div>
+        <div class="pill" onclick="setPill('common',this)" id="pill-common"><span style="display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="17" rx="5" ry="4"/><ellipse cx="6.5" cy="11.5" rx="2.5" ry="3"/><ellipse cx="17.5" cy="11.5" rx="2.5" ry="3"/><ellipse cx="9" cy="7.5" rx="2" ry="2.5"/><ellipse cx="15" cy="7.5" rx="2" ry="2.5"/></svg> Common</span></div>
+        <div class="pill" onclick="filterFlyable(this)" id="pill-fly"><span style="display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.5-4-4-7-4C1 8 0 12 2 15c1 2 4 3 7 2l3-5z"/><path d="M12 12c2-2.5 4-4 7-4 4 0 5 4 3 7-1 2-4 3-7 2l-3-5z"/></svg> Flyable</span></div>
+        <div class="pill" onclick="filterRideable(this)" id="pill-ride"><span style="display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9h.01M15 9h.01M9.5 15.5s1 1.5 2.5 1.5 2.5-1.5 2.5-1.5"/></svg> Rideable</span></div>
+      </div>
+      <div class="items-grid" id="items-grid"></div>
+    </div>
+  </div>
+
+  <div class="reviews-section">
+    <div class="reviews-header">
+      <div class="reviews-title"><h2>More Than <span>97,000+</span><br>Users Trust Us</h2></div>
+      <div class="trustpilot-badge"><span class="tp-star">★★★★★</span><div class="tp-info"><strong>Excellent 4.7</strong> out of 5.0<small>Based on 97 past reviews</small></div></div>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card"><div class="reviewer"><div class="reviewer-avatar">👤</div><div><div class="reviewer-name">Alan Delonhi</div><div class="reviewer-country">🇩🇪 Germany</div></div></div><p class="review-text">It was my first experience buying online here. I had problems logging in. I was helped immediately — after that it worked really great.</p></div>
+      <div class="review-card featured"><div class="reviewer"><div class="reviewer-avatar">👤</div><div><div class="reviewer-name">Sarah K.</div><div class="reviewer-country">🇺🇸 USA</div></div><div class="reviewer-stars"><span>★★★★★</span></div></div><p class="review-text">Super fast delivery of my pets, great prices and the support team is amazing. Will definitely be buying here again!</p></div>
+      <div class="review-card featured"><div class="reviewer"><div class="reviewer-avatar">👤</div><div><div class="reviewer-name">Marco T.</div><div class="reviewer-country">🇮🇹 Italy</div></div><div class="reviewer-stars"><span>★★★★★</span></div></div><p class="review-text">Best marketplace for Adopt Me pets. Prices are fair, transactions are instant, and everything is legit.</p></div>
+      <div class="review-card"><div class="reviewer"><div class="reviewer-avatar">👤</div><div><div class="reviewer-name">Lily Chen</div><div class="reviewer-country">🇨🇦 Canada</div></div><div class="reviewer-stars"><span style="color:var(--yellow)">★★★★</span><span style="color:var(--muted)">★</span></div></div><p class="review-text">Great selection of pets. Got my Shadow Dragon within minutes. Only wish there were more neon pets available.</p></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><a class="logo" onclick="navigate('market')"><div class="logo-box">B</div>BloxBolt</a><p>The most secure and fastest marketplace for Adopt Me pets and items. Trade with confidence.</p></div>
+      <div class="footer-col"><h4>Marketplace</h4><a>All Pets</a><a>New Arrivals</a><a>Top Sales</a></div>
+      <div class="footer-col"><h4>Support</h4><a onclick="navigate('support')">FAQ</a><a>Terms of Service</a><a>Privacy Policy</a></div>
+      <div class="footer-col"><h4>Community</h4><div class="footer-socials"><div class="social-icon">𝕏</div><div class="social-icon">💬</div><div class="social-icon">📸</div></div></div>
+    </div>
+    <div class="footer-bottom"><p>© 2024 BloxBolt. All rights reserved.</p><div class="footer-logo-small"><div class="logo-box">B</div>BloxBolt</div></div>
+  </footer>
+</div>
+
+<!-- PAGE: AFFILIATE -->
+<div class="page" id="page-affiliate">
+  <header>
+    <a class="logo" onclick="navigate('market')"><div class="logo-box">B</div>BloxBolt</a>
+    <nav>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Home</span></a>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Market</span></a>
+      <a onclick="openSellModal()"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Instant Sell</span></a>
+      <a class="active"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Affiliate</span></a>
+      <a onclick="navigate('deposit')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Deposit</span></a>
+    </nav>
+    <div class="header-actions" id="aff-header-guest">
+      <button class="btn-login" onclick="navigate('auth')">Log In</button>
+      <button class="btn-signup" onclick="navigate('auth')">Sign Up</button>
+    </div>
+    <div class="header-actions hidden" id="aff-header-loggedin" style="gap:0.4rem">
+      <div class="balance-bar">
+        <span class="bal-icon">$</span>
+        <span class="bal-amount" id="aff-balance">582<span class="bal-cents">.00</span></span>
+        <button class="bal-add" onclick="navigate('deposit')">+</button>
+      </div>
+      <div class="cart-icon-btn" onclick="document.getElementById('cart-panel').classList.add('open')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      </div>
+      <div class="user-avatar-btn" onclick="navigate('profile')"><div class="avatar-fallback">😎</div></div>
+      <div class="chevron-btn" onclick="navigate('profile')"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+  </header>
+  <div class="page-body">
+    <!-- Hero -->
+    <div class="aff-hero">
+      <div>
+        <h1 class="aff-hero-text">Earn up to 3% on<br>your friend's deposits!</h1>
+        <p style="font-size:0.85rem;color:var(--text2);max-width:420px;line-height:1.6;margin-top:0.5rem">Join our affiliate program and start making money effortlessly.<br>Earn commissions on every successful referral.</p>
+        <button class="btn-partner">Become a Partner</button>
+      </div>
+      <div class="aff-dollar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+    </div>
+
+    <!-- How it works cards -->
+    <div class="aff-cards-row">
+      <div class="aff-card">
+        <h3>Share your unique affiliate code</h3>
+        <p>When someone sells pets using your code, they get 3% extra on their first sale.</p>
+        <div class="aff-card-icon">🔗</div>
+      </div>
+      <div class="aff-card">
+        <h3>Create an account on our site</h3>
+        <p>Get your unique affiliate code. Share it and start earning!</p>
+        <div class="aff-card-icon">👥</div>
+      </div>
+      <div class="aff-card">
+        <h3>Refer friends & earn</h3>
+        <div style="display:flex;gap:0.75rem;margin-top:0.75rem;flex-wrap:wrap">
+          <div>
+            <div class="ref-label">Referral Code</div>
+            <div class="ref-input-row" style="min-width:130px">
+              <span class="ref-prefix">🔖</span>
+              <input placeholder="Your code" id="ref-code">
+            </div>
+          </div>
+          <div>
+            <div class="ref-label">Referral Link</div>
+            <div class="ref-input-row" style="min-width:170px">
+              <span class="ref-prefix">🔗</span>
+              <input value="https://bloxbolt.com/r/pfh" id="ref-link" readonly>
+            </div>
+          </div>
+          <button class="btn-save" onclick="saveRefCode()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats + Chart -->
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:1rem">
+      <!-- Left: stats -->
+      <div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Referrals</div>
+              <div class="stat-value" id="aff-stat-referrals">0</div>
+            </div>
+            <div class="stat-icon">👥</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Commission</div>
+              <div class="stat-value" id="aff-stat-commission">3%</div>
+            </div>
+            <div class="stat-icon">📈</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Sales</div>
+              <div class="stat-value" id="aff-stat-sold">0</div>
+            </div>
+            <div class="stat-icon">🛒</div>
+          </div>
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Earned</div>
+              <div class="stat-value" id="aff-stat-earnings" style="color:var(--green)">$0.00</div>
+            </div>
+            <div class="stat-icon">💳</div>
+          </div>
+        </div>
+
+        <!-- Claimable -->
+        <div class="stat-card" style="flex-direction:column;align-items:stretch;gap:0.6rem;padding:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div class="stat-label">Claimable earnings</div>
+              <div class="stat-value" id="aff-stat-claimable" style="font-size:1.5rem;color:var(--green)">$0.00</div>
+            </div>
+            <div class="stat-icon">👛</div>
+          </div>
+          <button id="aff-claim-btn" onclick="claimEarnings()" style="width:100%;padding:0.45rem;background:var(--surface3);border:1px solid var(--border);border-radius:7px;color:var(--muted);font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:700;cursor:not-allowed;transition:all .25s">No earnings yet</button>
+        </div>
+
+        <!-- Live Activity Feed -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.85rem;margin-top:0.75rem">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text2);margin-bottom:0.6rem;display:flex;align-items:center;gap:0.4rem">
+            <span id="live-dot" style="width:6px;height:6px;border-radius:50%;background:var(--muted);display:inline-block"></span>
+            Live Activity
+          </div>
+          <div id="aff-activity-feed" style="display:flex;flex-direction:column;gap:0.3rem;min-height:60px">
+            <div style="font-size:0.74rem;color:var(--muted);text-align:center;padding:0.75rem 0" id="aff-feed-placeholder">Waiting for activity... share your code to start!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: chart -->
+      <div class="chart-section">
+        <div class="chart-header">
+          <div>
+            <h3>Statistics</h3>
+            <p id="aff-chart-subtitle" style="color:var(--text2);font-size:0.75rem">No data yet — share your code to start earning</p>
+          </div>
+          <div class="chart-controls">
+            <div class="chart-ctrl" id="aff-date-range">📅 Today</div>
+            <div class="chart-ctrl" onclick="toggleChartMode(this)">🔖 <span id="chart-mode-label">Earnings</span> ▾</div>
+          </div>
+        </div>
+        <div class="chart-area" style="position:relative">
+          <svg id="aff-chart-svg" viewBox="0 0 600 180" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b9eff" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#3b9eff" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="chartGradGreen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3dd68c" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#3dd68c" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path id="aff-chart-area" d="M0,170 L600,170 L600,180 L0,180 Z" fill="url(#chartGrad)"/>
+            <path id="aff-chart-line" d="M0,170 L600,170" fill="none" stroke="#3b9eff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+          <div id="aff-chart-empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.4rem">
+            <div style="font-size:2.5rem;opacity:0.15">📊</div>
+            <div style="font-size:0.78rem;color:var(--muted)">Share your referral code to see stats here</div>
+          </div>
+        </div>
+        <div id="aff-chart-legend" style="display:flex;gap:1rem;margin-top:0.75rem;flex-wrap:wrap"></div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><a class="logo" onclick="navigate('market')"><div class="logo-box">B</div>BloxBolt</a><p>The most secure and fastest marketplace. Trade with confidence.</p></div>
+      <div class="footer-col"><h4>Marketplace</h4><a>All Pets</a><a>New Arrivals</a><a>Top Sales</a></div>
+      <div class="footer-col"><h4>Support</h4><a onclick="navigate('support')">FAQ</a><a>Terms of Service</a><a>Privacy Policy</a></div>
+      <div class="footer-col"><h4>Community</h4><div class="footer-socials"><div class="social-icon">𝕏</div><div class="social-icon">💬</div><div class="social-icon">📸</div></div></div>
+    </div>
+    <div class="footer-bottom"><p>© 2024 BloxBolt. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- PAGE: DEPOSIT -->
+<div class="page" id="page-deposit">
+  <header>
+    <a class="logo" onclick="navigate('market')"><div class="logo-box">B</div>BloxBolt</a>
+    <nav>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Home</span></a>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Market</span></a>
+      <a onclick="openSellModal()"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Instant Sell</span></a>
+      <a onclick="navigate('affiliate')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Affiliate</span></a>
+      <a class="active"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Deposit</span></a>
+    </nav>
+    <div class="header-actions" id="dep-header-guest">
+      <button class="btn-login" onclick="navigate('auth')">Log In</button>
+      <button class="btn-signup" onclick="navigate('auth')">Sign Up</button>
+    </div>
+    <div class="header-actions hidden" id="dep-header-loggedin" style="gap:0.4rem">
+      <div class="balance-bar">
+        <span class="bal-icon">$</span>
+        <span class="bal-amount" id="dep-balance">582<span class="bal-cents">.00</span></span>
+        <button class="bal-add" onclick="navigate('deposit')">+</button>
+      </div>
+      <div class="user-avatar-btn" onclick="navigate('profile')"><div class="avatar-fallback">😎</div></div>
+      <div class="chevron-btn" onclick="navigate('profile')"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+  </header>
+  <div class="wallet-modal-wrap">
+    <div class="wallet-modal">
+      <div class="wallet-sidebar">
+        <div class="wallet-sidebar-header">
+          <div class="wallet-icon-box">💳</div>
+          <span>Wallet</span>
+          <div class="balance-badge" id="wallet-balance-badge">$582.00</div>
+        </div>
+        <div class="wallet-tabs">
+          <button class="wallet-tab active">+ Deposit</button>
+          <button class="wallet-tab">→ Withdraw</button>
+        </div>
+        <div class="wallet-method active">
+          <div class="method-icon" style="background:#f7931a20">₿</div>
+          <div class="method-info"><div class="method-name">Deposit Crypto</div><div class="method-sub">10+ Currencies</div></div>
+        </div>
+        <div class="wallet-method">
+          <div class="method-icon" style="background:#eb001b20">💳</div>
+          <div class="method-info"><div class="method-name">Credit Card</div></div>
+        </div>
+      </div>
+      <div class="wallet-main">
+        <h3>Replenishment of balance</h3>
+        <label class="form-label-sm">Select Currency</label>
+        <select class="select-input" id="crypto-currency" onchange="updateCryptoAddress()">
+          <option>Bitcoin</option><option>Ethereum</option><option>Litecoin</option><option>Tether (USDT)</option>
+        </select>
+        <label class="form-label-sm">Select Network</label>
+        <select class="select-input"><option>Bitcoin</option><option>ERC-20</option><option>BEP-20</option></select>
+        <div class="crypto-info-box">
+          <div class="qr-placeholder">▦</div>
+          <div class="crypto-instructions">
+            <strong>Send your desired amount of BTC to the address below</strong><br>
+            Please double-check the exact amount before sending.<br>
+            Minimum Deposit: <span class="min-deposit">⚡ 0.000050</span>
+          </div>
+        </div>
+        <label class="form-label-sm">Your BTC deposit address</label>
+        <div class="address-row">
+          <span class="address-text" id="btc-address">bc1qglwh3xwgda9bBkw4yheff9c8dh2g...</span>
+          <div class="copy-btn" onclick="copyAddress()">📋</div>
+        </div>
+        <p class="secure-note">🔒 Secure Payment: Your payment is processed safely through our payment provider, and the funds are added to your wallet immediately once confirmed.</p>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand"><a class="logo" onclick="navigate('market')"><div class="logo-box">B</div>BloxBolt</a><p>The most secure and fastest marketplace.</p></div>
+      <div class="footer-col"><h4>Marketplace</h4><a>All Pets</a><a>New Arrivals</a></div>
+      <div class="footer-col"><h4>Support</h4><a onclick="navigate('support')">FAQ</a><a>Terms of Service</a></div>
+      <div class="footer-col"><h4>Community</h4></div>
+    </div>
+    <div class="footer-bottom"><p>© 2024 BloxBolt. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<!-- PAGE: AUTH -->
+<div class="page" id="page-auth">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:2rem;background:var(--bg)">
+    <div class="auth-card">
+      <div class="auth-left"><div class="auth-left-letter">G</div></div>
+      <div class="auth-right">
+        <div class="auth-logo">G</div>
+        <h2>Create an account</h2>
+        <input class="auth-input" type="email" placeholder="Mail" id="auth-email">
+        <input class="auth-input" type="text" placeholder="Username" id="auth-username">
+        <div class="auth-input-wrap"><input class="auth-input" type="password" placeholder="Password" id="auth-pass"><button class="eye-btn">👁</button></div>
+        <div class="auth-input-wrap"><input class="auth-input" type="password" placeholder="Repeat password"><button class="eye-btn">👁</button></div>
+        <div class="auth-input-wrap"><input class="auth-input" type="text" placeholder="Referral code"><button class="eye-btn" style="color:var(--green)">✓</button></div>
+        <div class="auth-check-row"><div class="auth-check" onclick="this.classList.toggle('checked')"></div>I agree with the <a href="#" onclick="return false">Privacy policy</a></div>
+        <button class="btn-auth-primary" onclick="loginUser()">Create account</button>
+        <div class="auth-divider">or</div>
+        <div class="social-btns"><div class="social-btn">f</div><div class="social-btn">d</div><div class="social-btn">R</div></div>
+        <button class="btn-auth-secondary" onclick="loginUser()">Log in</button>
+        <button class="btn-to-market" onclick="navigate('market')">To market</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: PROFILE -->
+<div class="page" id="page-profile">
+  <header>
+    <a class="logo" onclick="navigate('market')"><div class="logo-box">B</div>BloxBolt</a>
+    <nav>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Home</span></a>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Market</span></a>
+      <a onclick="openSellModal()"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Instant Sell</span></a>
+      <a onclick="navigate('affiliate')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Affiliate</span></a>
+      <a onclick="navigate('deposit')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Deposit</span></a>
+    </nav>
+    <div class="header-actions" style="gap:0.4rem">
+      <div class="balance-bar"><span class="bal-icon">$</span><span class="bal-amount" id="profile-balance">582<span class="bal-cents">.00</span></span><button class="bal-add" onclick="navigate('deposit')">+</button></div>
+      <div class="cart-icon-btn" onclick="document.getElementById('cart-panel').classList.add('open')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+      <div class="user-avatar-btn" onclick="navigate('profile')"><div class="avatar-fallback">😎</div></div>
+      <div class="chevron-btn" onclick="navigate('profile')"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+    </div>
+  </header>
+  <div class="profile-hero">
+    <div class="profile-info">
+      <div class="profile-avatar"><div style="width:100%;height:100%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:2rem">😎</div></div>
+      <div class="profile-name"><h2 id="profile-username-display">Garfield</h2><p>Member since 16th Mar 2016</p></div>
+    </div>
+  </div>
+  <div class="profile-body">
+    <div class="profile-tabs">
+      <div class="profile-tab settings-tab" onclick="navigate('settings')">⚙️</div>
+      <div class="profile-tab" onclick="showProfileTab('referal')">Referal</div>
+      <div class="profile-tab" onclick="showProfileTab('items')">Items history</div>
+      <div class="profile-tab active" onclick="showProfileTab('balance')">Balance history</div>
+      <button class="delete-btn">Delete account</button>
+    </div>
+    <table class="txn-table">
+      <thead><tr><th>Payment method</th><th>Type</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><div class="txn-method"><div class="txn-method-icon" style="background:#f9520020">Q</div>Qiwi</div></td><td>Deposit</td><td style="color:var(--text2)"><strong style="color:var(--text)">12:23</strong>, 03 March, 2022</td><td class="amount-cell"><span class="dollar">$</span> <strong>46</strong>00</td><td><span class="status-badge status-success">Success</span></td></tr>
+        <tr><td><div class="txn-method"><div class="txn-method-icon" style="background:#00308720">P</div>PayPal</div></td><td>Withdraw</td><td style="color:var(--text2)"><strong style="color:var(--text)">12:23</strong>, 03 March, 2022</td><td class="amount-cell"><span class="dollar">$</span> <strong>46</strong>00</td><td><span class="status-badge status-processing">In processing</span></td></tr>
+        <tr><td><div class="txn-method"><div class="txn-method-icon" style="background:#00308720">P</div>PayPal</div></td><td>Withdraw</td><td style="color:var(--text2)"><strong style="color:var(--text)">12:23</strong>, 03 March, 2022</td><td class="amount-cell"><span class="dollar">$</span> <strong>46</strong>00</td><td><span class="status-badge status-failed">Unsuccessfully</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PAGE: SETTINGS -->
+<div class="page" id="page-settings">
+  <header>
+    <a class="logo" onclick="navigate('market')"><div class="logo-box">B</div>BloxBolt</a>
+    <nav>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Home</span></a>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Market</span></a>
+      <a onclick="openSellModal()"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Instant Sell</span></a>
+      <a onclick="navigate('affiliate')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Affiliate</span></a>
+      <a onclick="navigate('deposit')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Deposit</span></a>
+    </nav>
+    <div class="header-actions" style="gap:0.4rem">
+      <div class="balance-bar"><span class="bal-icon">$</span><span class="bal-amount">582<span class="bal-cents">.00</span></span><button class="bal-add" onclick="navigate('deposit')">+</button></div>
+      <div class="user-avatar-btn" onclick="navigate('profile')"><div class="avatar-fallback">😎</div></div>
+    </div>
+  </header>
+  <div class="settings-layout">
+    <div class="settings-sidebar">
+      <div class="settings-nav-item" onclick="navigate('profile')">👤 Account Info</div>
+      <div class="settings-nav-item" onclick="navigate('profile')">💳 Transactions</div>
+      <div class="settings-nav-item active">⚙️ Settings</div>
+      <div class="settings-nav-item">📦 Shipping / Orders</div>
+    </div>
+    <div class="settings-main">
+      <div class="settings-profile-header">
+        <div class="settings-avatar-upload">+<br><small style="font-size:0.55rem">photo</small></div>
+        <div class="settings-profile-name"><h3 id="settings-username-display">Garfield</h3><p>Member since 16th Mar 2016</p></div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">👤 Personal Information</div>
+        <div class="settings-form-grid">
+          <div class="form-group"><label>Username</label><div class="form-input-settings"><input value="LEONARDO"></div></div>
+          <div class="form-group"><label>Email Address</label><div class="form-input-settings"><input value="leodickjaprio@gmail.com"></div></div>
+          <div class="form-group"><label>First Name</label><div class="form-input-settings"><input value="Leonardo"></div></div>
+          <div class="form-group"><label>Last Name</label><div class="form-input-settings"><input value="Dicaprio"></div></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">📍 Address Details</div>
+        <div class="settings-form-grid">
+          <div class="form-group" style="grid-column:span 2"><label>Street Address</label><div class="form-input-settings"><input value="New York, Levino"></div></div>
+          <div class="form-group"><label>City</label><div class="form-input-settings"><input value="New York"></div></div>
+          <div class="form-group"><label>Country</label><div class="form-input-settings"><input value="USA"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: SUPPORT -->
+<div class="page" id="page-support">
+  <header>
+    <a class="logo" onclick="navigate('market')"><div class="logo-box">B</div>BloxBolt</a>
+    <nav>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Home</span></a>
+      <a onclick="navigate('market')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Market</span></a>
+      <a onclick="navigate('affiliate')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Affiliate</span></a>
+      <a onclick="navigate('deposit')"><span style="display:inline-flex;align-items:center;gap:5px"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Deposit</span></a>
+    </nav>
+    <div class="header-actions"><button class="btn-login" onclick="navigate('auth')">Log In</button><button class="btn-signup" onclick="navigate('auth')">Sign Up</button></div>
+  </header>
+  <div class="support-hero">
+    <h1>General questions</h1>
+    <div class="support-search"><input type="text" id="support-search-input" placeholder="Search FAQ..." oninput="filterFAQ(this.value)"></div>
+    <div class="search-result-note" id="search-result-note" style="display:none">For the query "<span id="search-query-span"></span>" found</div>
+  </div>
+  <div class="support-body" id="faq-grid">
+    <div class="accordion-item" onclick="toggleAccordion(this)"><div class="accordion-header">Authorization / Registration <span class="accordion-arrow">▾</span></div><div class="accordion-body">Registration requires a valid email address, username, and password. You can also sign up using Discord, Google, or Twitter.</div></div>
+    <div class="accordion-item" onclick="toggleAccordion(this)"><div class="accordion-header">The work of bots <span class="accordion-arrow">▾</span></div><div class="accordion-body">Our bots automatically process trades and transactions securely. No manual intervention is needed.</div></div>
+    <div class="accordion-item" onclick="toggleAccordion(this)"><div class="accordion-header">Sale purchase <span class="accordion-arrow">▾</span></div><div class="accordion-body">Navigate to the marketplace, select your item, confirm the price, and proceed to checkout. Payment methods include crypto and credit card.</div></div>
+    <div class="accordion-item open" onclick="toggleAccordion(this)"><div class="accordion-header">Balance & Payments <span class="accordion-arrow">▾</span></div><div class="accordion-body">Your balance is shown in the header after logging in. You can deposit using cryptocurrency or credit card. Withdrawals are processed within 24 hours.</div></div>
+    <div class="accordion-item" onclick="toggleAccordion(this)"><div class="accordion-header">Inventory <span class="accordion-arrow">▾</span></div><div class="accordion-body">Your inventory shows all items you currently own. You can manage, sell, or trade items directly from the inventory tab in your profile.</div></div>
+  </div>
+  <div style="text-align:center;padding:1rem;font-size:0.75rem;color:var(--muted)">⬡ BloxBolt Support</div>
+</div>
+
+<!-- PANELS & OVERLAYS -->
+<div class="slide-panel" id="cart-panel">
+  <div class="panel-header"><h3>🛒 Cart</h3><div class="panel-close" onclick="document.getElementById('cart-panel').classList.remove('open')">✕</div></div>
+  <div class="panel-body" id="cart-body"><div class="panel-empty"><div class="panel-empty-icon">🛒</div><div>Your cart is empty</div><small>Add pets to get started!</small></div></div>
+  <div class="panel-footer" id="cart-footer" style="display:none">
+    <div class="cart-total-row"><span class="cart-total-label">Total</span><span class="cart-total-val" id="cart-total">$0.00</span></div>
+    <button class="btn-checkout" onclick="checkout()">Checkout</button>
+  </div>
+</div>
+
+<div class="overlay" id="detail-overlay">
+  <div class="modal detail-modal" id="detail-modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3 id="detail-title">Pet Details</h3><div class="modal-close" onclick="closeDetail()">✕</div></div>
+    <div class="modal-body" id="detail-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="sell-overlay" onclick="if(event.target===this)closeSellModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header"><h3>⚡ List a Pet for Sale</h3><div class="modal-close" onclick="closeSellModal()">✕</div></div>
+    <div class="modal-body">
+      <div class="sell-preview-box">
+        <div class="sell-preview-emoji" id="sellEmoji">🐾</div>
+        <div><div class="sell-preview-name" id="sellPreviewName">Your Pet</div><div class="sell-preview-rarity" id="sellPreviewRarity">Select rarity</div></div>
+        <div style="margin-left:auto;font-size:1.1rem;font-weight:800" id="sellPreviewPrice"></div>
+      </div>
+      <div class="sell-form-grid">
+        <div class="sell-form-group"><label class="sell-label">Pet Name *</label><input class="sell-input" id="sellName" placeholder="e.g. Shadow Dragon" oninput="updateSellPreview()"></div>
+        <div class="sell-form-group"><label class="sell-label">Emoji / Icon</label><input class="sell-input" id="sellEmojiInput" placeholder="🐉" maxlength="2" oninput="updateSellPreview()" style="text-align:center;font-size:1.1rem"></div>
+        <div class="sell-form-group"><label class="sell-label">Rarity *</label><select class="sell-input" id="sellRarity" onchange="updateSellPreview()"><option value="">Select rarity</option><option value="legendary">Legendary</option><option value="ultra-rare">Ultra Rare</option><option value="rare">Rare</option><option value="neon">Neon</option><option value="common">Common</option></select></div>
+        <div class="sell-form-group"><label class="sell-label">Age *</label><select class="sell-input" id="sellAge"><option value="">Select age</option><option>Newborn</option><option>Junior</option><option>Pre-Teen</option><option>Teen</option><option>Post-Teen</option><option>Full Grown</option></select></div>
+      </div>
+      <div class="sell-form-group"><label class="sell-label">Price ($) *</label><input class="sell-input" id="sellPrice" type="number" placeholder="0.00" oninput="updateSellPreview()"></div>
+      <div class="sell-form-group"><label class="sell-label">Attributes</label>
+        <div class="tag-row">
+          <button class="tag-btn" id="tagFly" onclick="toggleSellTag(this,'Fly')">✈ Flyable</button>
+          <button class="tag-btn" id="tagRide" onclick="toggleSellTag(this,'Ride')">🏇 Rideable</button>
+          <button class="tag-btn" id="tagNeon" onclick="toggleSellTag(this,'Neon')">✨ Neon</button>
+          <button class="tag-btn" id="tagMega" onclick="toggleSellTag(this,'Mega Neon')">⭐ Mega Neon</button>
+        </div>
+      </div>
+      <div style="color:var(--red);font-size:0.75rem;margin-top:0.4rem" id="sellError"></div>
+      <button class="btn-auth-primary" style="margin-top:0.75rem" onclick="submitSell()">List Pet for Sale</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ══════════════════════════════
+//  DATA
+// ══════════════════════════════
+const CDN='https://cdn.playadopt.me/items/';
+const pets = [
+  {id:1,  name:"Shadow Dragon",      emoji:"🐉", img:CDN+"shadow_dragon.png",      rarity:"legendary",  price:980,  age:"Full Grown",  flyable:true,  rideable:false, demand:"Very High", offers:312, stock:true},
+  {id:2,  name:"Frost Dragon",       emoji:"❄️", img:CDN+"frost_dragon.png",        rarity:"legendary",  price:850,  age:"Full Grown",  flyable:true,  rideable:false, demand:"Very High", offers:287, stock:true},
+  {id:3,  name:"Bat Dragon",         emoji:"🦇", img:CDN+"bat_dragon.png",           rarity:"legendary",  price:750,  age:"Post-Teen",   flyable:true,  rideable:false, demand:"Very High", offers:241, stock:true},
+  {id:4,  name:"Parrot",             emoji:"🦜", img:CDN+"parrot.png",               rarity:"legendary",  price:420,  age:"Full Grown",  flyable:true,  rideable:false, demand:"High",      offers:178, stock:true},
+  {id:5,  name:"Owl",                emoji:"🦉", img:CDN+"owl.png",                  rarity:"legendary",  price:390,  age:"Reborn",      flyable:true,  rideable:false, demand:"High",      offers:165, stock:true},
+  {id:6,  name:"Golden Dragon",      emoji:"✨", img:CDN+"golden_dragon.png",        rarity:"legendary",  price:1200, age:"Full Grown",  flyable:true,  rideable:true,  demand:"Very High", offers:398, stock:false},
+  {id:7,  name:"Diamond Dragon",     emoji:"💎", img:CDN+"diamond_dragon.png",       rarity:"legendary",  price:700,  age:"Teen",        flyable:true,  rideable:true,  demand:"Very High", offers:226, stock:true},
+  {id:8,  name:"Unicorn",            emoji:"🦄", img:CDN+"unicorn.png",              rarity:"legendary",  price:290,  age:"Full Grown",  flyable:true,  rideable:true,  demand:"High",      offers:134, stock:true},
+  {id:9,  name:"Dragon",             emoji:"🐲", img:CDN+"dragon.png",               rarity:"legendary",  price:310,  age:"Full Grown",  flyable:true,  rideable:false, demand:"High",      offers:142, stock:true},
+  {id:10, name:"Giraffe",            emoji:"🦒", img:CDN+"giraffe.png",              rarity:"legendary",  price:580,  age:"Post-Teen",   flyable:false, rideable:true,  demand:"Very High", offers:209, stock:true},
+  {id:11, name:"Kitsune",            emoji:"🦊", img:CDN+"kitsune.png",              rarity:"legendary",  price:640,  age:"Full Grown",  flyable:true,  rideable:false, demand:"Very High", offers:198, stock:true},
+  {id:12, name:"Cobra",              emoji:"🐍", img:CDN+"cobra.png",                rarity:"legendary",  price:510,  age:"Teen",        flyable:false, rideable:true,  demand:"High",      offers:172, stock:true},
+  {id:13, name:"Frost Fury",         emoji:"🌨️", img:CDN+"frost_fury.png",           rarity:"ultra-rare", price:190,  age:"Full Grown",  flyable:true,  rideable:false, demand:"High",      offers:118, stock:true},
+  {id:14, name:"Crow",               emoji:"🐦", img:CDN+"crow.png",                 rarity:"ultra-rare", price:175,  age:"Reborn",      flyable:true,  rideable:false, demand:"High",      offers:109, stock:true},
+  {id:15, name:"Albino Monkey",      emoji:"🐒", img:CDN+"albino_monkey.png",        rarity:"ultra-rare", price:155,  age:"Full Grown",  flyable:false, rideable:false, demand:"High",      offers:98,  stock:true},
+  {id:16, name:"Turtle",             emoji:"🐢", img:CDN+"turtle.png",               rarity:"ultra-rare", price:140,  age:"Junior",      flyable:false, rideable:true,  demand:"Medium",    offers:87,  stock:true},
+  {id:17, name:"Kangaroo",           emoji:"🦘", img:CDN+"kangaroo.png",             rarity:"ultra-rare", price:130,  age:"Post-Teen",   flyable:false, rideable:true,  demand:"Medium",    offers:79,  stock:true},
+  {id:18, name:"Golden Penguin",     emoji:"🐧", img:CDN+"golden_penguin.png",       rarity:"ultra-rare", price:120,  age:"Pre-Teen",    flyable:false, rideable:false, demand:"Medium",    offers:74,  stock:false},
+  {id:19, name:"Panda",              emoji:"🐼", img:CDN+"panda.png",                rarity:"ultra-rare", price:115,  age:"Full Grown",  flyable:false, rideable:false, demand:"Medium",    offers:68,  stock:true},
+  {id:20, name:"Pink Cat",           emoji:"🐱", img:CDN+"pink_cat.png",             rarity:"ultra-rare", price:108,  age:"Teen",        flyable:false, rideable:false, demand:"Medium",    offers:63,  stock:true},
+  {id:21, name:"Arctic Fox",         emoji:"🦊", img:CDN+"arctic_fox.png",           rarity:"ultra-rare", price:125,  age:"Newborn",     flyable:false, rideable:false, demand:"Medium",    offers:71,  stock:true},
+  {id:22, name:"Griffin",            emoji:"🦅", img:CDN+"griffin.png",              rarity:"ultra-rare", price:160,  age:"Full Grown",  flyable:true,  rideable:true,  demand:"High",      offers:94,  stock:true},
+  {id:23, name:"Wolf",               emoji:"🐺", img:CDN+"wolf.png",                 rarity:"rare",       price:28,   age:"Junior",      flyable:false, rideable:true,  demand:"Low",       offers:41,  stock:true},
+  {id:24, name:"Sloth",              emoji:"🦥", img:CDN+"sloth.png",                rarity:"rare",       price:22,   age:"Pre-Teen",    flyable:false, rideable:false, demand:"Low",       offers:38,  stock:true},
+  {id:25, name:"Bee",                emoji:"🐝", img:CDN+"bee.png",                  rarity:"rare",       price:35,   age:"Post-Teen",   flyable:true,  rideable:false, demand:"Medium",    offers:52,  stock:true},
+  {id:26, name:"Bunny",              emoji:"🐰", img:CDN+"bunny.png",                rarity:"rare",       price:18,   age:"Newborn",     flyable:false, rideable:false, demand:"Low",       offers:29,  stock:true},
+  {id:27, name:"Crocodile",          emoji:"🐊", img:CDN+"crocodile.png",            rarity:"rare",       price:14,   age:"Newborn",     flyable:false, rideable:true,  demand:"Low",       offers:24,  stock:true},
+  {id:28, name:"Snow Puma",          emoji:"🐆", img:CDN+"snow_puma.png",            rarity:"rare",       price:32,   age:"Teen",        flyable:false, rideable:true,  demand:"Medium",    offers:46,  stock:true},
+  {id:29, name:"Elephant",           emoji:"🐘", img:CDN+"elephant.png",             rarity:"rare",       price:20,   age:"Junior",      flyable:false, rideable:true,  demand:"Low",       offers:31,  stock:true},
+  {id:30, name:"Flamingo",           emoji:"🦩", img:CDN+"flamingo.png",             rarity:"rare",       price:30,   age:"Full Grown",  flyable:true,  rideable:false, demand:"Medium",    offers:44,  stock:true},
+  {id:33, name:"Dog",                emoji:"🐶", img:CDN+"dog.png",                  rarity:"common",     price:4,    age:"Newborn",     flyable:false, rideable:false, demand:"Low",       offers:12,  stock:true},
+  {id:34, name:"Cat",                emoji:"🐱", img:CDN+"cat.png",                  rarity:"common",     price:4,    age:"Newborn",     flyable:false, rideable:false, demand:"Low",       offers:11,  stock:true},
+  {id:35, name:"Buffalo",            emoji:"🐃", img:CDN+"buffalo.png",              rarity:"common",     price:5,    age:"Junior",      flyable:false, rideable:true,  demand:"Low",       offers:9,   stock:true},
+  {id:36, name:"Chicken",            emoji:"🐔", img:CDN+"chicken.png",              rarity:"common",     price:3,    age:"Pre-Teen",    flyable:false, rideable:false, demand:"Low",       offers:8,   stock:true},
+  {id:37, name:"Neon Shadow Dragon", emoji:"🐉", img:CDN+"shadow_dragon.png",        rarity:"neon",       price:3800, age:"Full Grown",  flyable:true,  rideable:false, demand:"Very High", offers:89,  stock:true},
+  {id:38, name:"Neon Frost Dragon",  emoji:"❄️", img:CDN+"frost_dragon.png",         rarity:"neon",       price:3400, age:"Full Grown",  flyable:true,  rideable:false, demand:"Very High", offers:72,  stock:true},
+  {id:39, name:"Neon Unicorn",       emoji:"🦄", img:CDN+"unicorn.png",              rarity:"neon",       price:1150, age:"Reborn",      flyable:true,  rideable:true,  demand:"High",      offers:58,  stock:true},
+  {id:40, name:"Neon Giraffe",       emoji:"🦒", img:CDN+"giraffe.png",              rarity:"neon",       price:2300, age:"Full Grown",  flyable:false, rideable:true,  demand:"Very High", offers:61,  stock:false},
+  {id:41, name:"Neon Bee",           emoji:"🐝", img:CDN+"bee.png",                  rarity:"neon",       price:140,  age:"Post-Teen",   flyable:true,  rideable:false, demand:"Medium",    offers:43,  stock:true},
+  {id:42, name:"Neon Wolf",          emoji:"🐺", img:CDN+"wolf.png",                 rarity:"neon",       price:112,  age:"Full Grown",  flyable:false, rideable:true,  demand:"Medium",    offers:38,  stock:true},
+  {id:43, name:"Neon Crow",          emoji:"🐦", img:CDN+"crow.png",                 rarity:"neon",       price:700,  age:"Reborn",      flyable:true,  rideable:false, demand:"High",      offers:51,  stock:true},
+  {id:44, name:"Neon Bat Dragon",    emoji:"🦇", img:CDN+"bat_dragon.png",           rarity:"neon",       price:2950, age:"Full Grown",  flyable:true,  rideable:false, demand:"Very High", offers:67,  stock:true},
+];
+
+const rarityColors={legendary:'#ffd166','ultra-rare':'#b06aff',rare:'#3dd68c',neon:'#ff7a3d',common:'#8b90a8'};
+const rarityBg={legendary:'radial-gradient(135deg,#2a1f08,#1f1a0e)','ultra-rare':'radial-gradient(135deg,#1a0e2a,#140e20)',rare:'radial-gradient(135deg,#0a1f17,#0e1a14)',neon:'radial-gradient(135deg,#1f1408,#1a120a)',common:'radial-gradient(135deg,#14161e,#10131a)'};
+
+// ══════════════════════════════
+//  STATE
+// ══════════════════════════════
+let cart=[];
+let wishlist=[];
+let filterRarities=new Set();
+let filterProps=new Set();
+let filterAges=new Set();
+let filterTypeRarity='';
+let pillFilter='';
+let sortMode='price-desc';
+let filterFlyOnly=false;
+let filterRideOnly=false;
+let priceMin=0;
+let priceMax=10000;
+let loggedIn=false;
+let userBalance=582.00;
+let username='Garfield';
+
+// ══════════════════════════════
+//  AFFILIATE STATE (starts at 0)
+// ══════════════════════════════
+let affState = {
+  referrals: 0,
+  sold: 0,
+  earnings: 0,
+  claimable: 0,
+  commission: 3,
+  chartData: Array(24).fill(0),
+  activityLog: [],
+  hasCode: false,
+  simulationStarted: false
+};
+
+const affNames = ['User_x9fK','TradeKing','PetMaster','NeonHunter','DragonLord','StarTrader','BlueFox','CryptoKid','RareFinder','MegaTrader'];
+const affItemsList = ['Shadow Dragon','Frost Dragon','Neon Unicorn','Bat Dragon','Giraffe','Parrot','Crow','Kitsune','Neon Wolf','Neon Bee'];
+const affSaleAmounts = [4.80, 9.60, 24.00, 11.40, 17.40, 19.20, 3.60, 28.50, 8.10, 14.70, 35.10, 6.90];
+
+// ══════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  window.scrollTo(0,0);
+  if(page==='affiliate' && affState.hasCode && !affState.simulationStarted){
+    startAffiliateSimulation();
+  }
+}
+
+// ══════════════════════════════
+//  DUAL RANGE SLIDER
+// ══════════════════════════════
+function updateDualFill(){
+  const fill=document.getElementById('dual-fill');
+  if(!fill) return;
+  const pct1=(priceMin/10000)*100;
+  const pct2=(priceMax/10000)*100;
+  fill.style.left=pct1+'%';
+  fill.style.width=(pct2-pct1)+'%';
+}
+function dualRangeMin(val){
+  val=parseInt(val);
+  if(val>=priceMax) val=priceMax-10;
+  priceMin=val;
+  document.getElementById('range-min').value=val;
+  document.getElementById('price-min').value=val||'';
+  updateDualFill();
+  applyFilters();
+}
+function dualRangeMax(val){
+  val=parseInt(val);
+  if(val<=priceMin) val=priceMin+10;
+  priceMax=val;
+  document.getElementById('range-max').value=val;
+  document.getElementById('price-max').value=val===10000?'':val;
+  updateDualFill();
+  applyFilters();
+}
+function onPriceMinInput(val){
+  val=Math.max(0,Math.min(parseInt(val)||0,priceMax-10));
+  priceMin=val;
+  document.getElementById('range-min').value=val;
+  updateDualFill();
+  applyFilters();
+}
+function onPriceMaxInput(val){
+  val=Math.min(10000,Math.max(parseInt(val)||10000,priceMin+10));
+  priceMax=val;
+  document.getElementById('range-max').value=val;
+  updateDualFill();
+  applyFilters();
+}
+function resetPriceFilter(){
+  priceMin=0; priceMax=10000;
+  document.getElementById('price-min').value='';
+  document.getElementById('price-max').value='';
+  document.getElementById('range-min').value=0;
+  document.getElementById('range-max').value=10000;
+  updateDualFill();
+  applyFilters();
+}
+
+// ══════════════════════════════
+//  RENDER GRID
+// ══════════════════════════════
+function renderGrid(data){
+  const grid=document.getElementById('items-grid');
+  if(!data.length){
+    grid.innerHTML=`<div class="no-results" style="grid-column:1/-1"><div class="no-results-icon">🔍</div><h3>No pets found</h3><p style="font-size:0.78rem;margin-top:0.25rem">Try adjusting your filters</p></div>`;
+    return;
+  }
+  grid.innerHTML=data.map(p=>{
+    const rc=rarityColors[p.rarity]||'#8b90a8';
+    const rb=rarityBg[p.rarity]||'';
+    const wishlisted=wishlist.includes(p.id);
+    return `<div class="item-card${!p.stock?' out-of-stock':''}" onclick="openDetail(${p.id})">
+      <div class="rarity-indicator" style="background:${rc}"></div>
+      <div class="card-img-wrap" style="background:${rb}">
+        <img src="${p.img}" alt="${p.name}" referrerpolicy="no-referrer" style="width:80%;height:80%;object-fit:contain;position:relative;z-index:1" onerror="this.style.display='none';this.nextSibling.style.display='block'" loading="lazy">
+        <span style="font-size:3rem;position:relative;z-index:1;display:none">${p.emoji}</span>
+        <div class="card-bookmark${wishlisted?' wishlisted':''}" onclick="event.stopPropagation();toggleWishlist(${p.id},this)">${wishlisted?'♥':'♡'}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-category"><div class="card-category-dot"></div>Adopt Me Pets</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-price"><span>$</span>${p.price}.00</div>
+        <div class="card-actions">
+          <button class="btn-buy" onclick="event.stopPropagation();addToCart(${p.id})">${p.stock?'Buy Now':'Out of Stock'}</button>
+          <div class="btn-cart" onclick="event.stopPropagation();addToCart(${p.id})" title="Add to cart">🛒</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateRarityCounts();
+}
+
+function updateRarityCounts(){
+  ['common','uncommon','rare','ultra','legendary','neon'].forEach(r=>{
+    const el=document.getElementById('cnt-'+r);
+    if(el){
+      const key=r==='ultra'?'ultra-rare':r;
+      el.textContent=pets.filter(p=>p.rarity===key).length;
+    }
+  });
+}
+
+// ══════════════════════════════
+//  FILTER LOGIC
+// ══════════════════════════════
+function applyFilters(){
+  const search=(document.getElementById('search')?.value||'').toLowerCase();
+  let data=pets.filter(p=>{
+    if(search&&!p.name.toLowerCase().includes(search)) return false;
+    if(p.price<priceMin||p.price>priceMax) return false;
+    if(pillFilter&&p.rarity!==pillFilter) return false;
+    if(filterTypeRarity&&p.rarity!==filterTypeRarity) return false;
+    if(filterRarities.size&&!filterRarities.has(p.rarity)) return false;
+    if(filterProps.has('flyable')&&!p.flyable) return false;
+    if(filterProps.has('rideable')&&!p.rideable) return false;
+    if(filterProps.has('neon')&&p.rarity!=='neon') return false;
+    if(filterProps.has('mega')&&p.rarity!=='neon') return false;
+    if(filterProps.has('common')&&p.rarity!=='common') return false;
+    if(filterAges.size&&!filterAges.has(p.age)) return false;
+    if(filterFlyOnly&&!p.flyable) return false;
+    if(filterRideOnly&&!p.rideable) return false;
+    return true;
+  });
+  if(sortMode==='price-asc') data.sort((a,b)=>a.price-b.price);
+  else if(sortMode==='price-desc') data.sort((a,b)=>b.price-a.price);
+  else if(sortMode==='demand') data.sort((a,b)=>b.offers-a.offers);
+  renderGrid(data);
+}
+function setPill(rarity,el){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  pillFilter=rarity==='all'?'':rarity;
+  applyFilters();
+}
+function toggleProp(prop,el){
+  const box=el.querySelector('.check-box');
+  if(filterProps.has(prop)){filterProps.delete(prop);box.classList.remove('checked');box.textContent='';}
+  else{filterProps.add(prop);box.classList.add('checked');box.textContent='✓';}
+  applyFilters();
+}
+function toggleRarity(rarity,el){
+  const box=el.querySelector('.check-box');
+  if(filterRarities.has(rarity)){filterRarities.delete(rarity);box.classList.remove('checked');box.textContent='';}
+  else{filterRarities.add(rarity);box.classList.add('checked');box.textContent='✓';}
+  applyFilters();
+}
+function toggleAge(age,el){
+  el.classList.toggle('active');
+  if(filterAges.has(age)) filterAges.delete(age);
+  else filterAges.add(age);
+  applyFilters();
+}
+function setType(type,el){
+  document.querySelectorAll('.radio-item .radio-dot').forEach(d=>d.classList.remove('checked'));
+  el.querySelector('.radio-dot').classList.add('checked');
+  filterTypeRarity=type==='all'?'':type;
+  applyFilters();
+}
+function filterFlyable(el){
+  el.classList.toggle('active');
+  filterFlyOnly=el.classList.contains('active');
+  applyFilters();
+}
+function filterRideable(el){
+  el.classList.toggle('active');
+  filterRideOnly=el.classList.contains('active');
+  applyFilters();
+}
+function resetAllFilters(){
+  filterRarities.clear(); filterProps.clear(); filterAges.clear();
+  filterTypeRarity=''; pillFilter=''; filterFlyOnly=false; filterRideOnly=false;
+  document.getElementById('search').value='';
+  resetPriceFilter();
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pill-all').classList.add('active');
+  document.querySelectorAll('.check-box').forEach(b=>{b.classList.remove('checked');b.textContent='';});
+  document.querySelectorAll('.age-pill').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.radio-dot').forEach(d=>d.classList.remove('checked'));
+  document.querySelector('#type-all .radio-dot').classList.add('checked');
+  applyFilters();
+}
+function toggleSort(){
+  const modes=['price-desc','price-asc','demand'];
+  const labels=['Discount: Max','Price: Low','Most Demanded'];
+  const idx=(modes.indexOf(sortMode)+1)%modes.length;
+  sortMode=modes[idx];
+  document.getElementById('sort-label').textContent=labels[idx];
+  applyFilters();
+}
+
+// ══════════════════════════════
+//  BALANCE DISPLAY
+// ══════════════════════════════
+function formatBalance(amount){
+  const parts=amount.toFixed(2).split('.');
+  return {whole:parts[0],cents:parts[1]};
+}
+function updateAllBalanceDisplays(){
+  const {whole,cents}=formatBalance(userBalance);
+  const balStr=`${whole}<span class="bal-cents">.${cents}</span>`;
+  ['header-balance','aff-balance','dep-balance','profile-balance'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=balStr;
+  });
+  const badge=document.getElementById('wallet-balance-badge');
+  if(badge) badge.textContent='$'+userBalance.toFixed(2);
+}
+
+// ══════════════════════════════
+//  CART
+// ══════════════════════════════
+function addToCart(id){
+  const pet=pets.find(p=>p.id===id);
+  if(!pet||!pet.stock) return;
+  const existing=cart.find(c=>c.pet.id===id);
+  if(existing) existing.qty++;
+  else cart.push({pet,qty:1});
+  updateCartUI();
+  showToast(`🛒 ${pet.name} added to cart!`);
+  document.getElementById('cart-panel').classList.add('open');
+}
+function removeFromCart(id){
+  cart=cart.filter(c=>c.pet.id!==id);
+  updateCartUI();
+}
+function updateCartUI(){
+  const count=cart.reduce((s,c)=>s+c.qty,0);
+  const dot=document.getElementById('cart-dot');
+  if(dot) dot.style.display=count>0?'block':'none';
+  const body=document.getElementById('cart-body');
+  const footer=document.getElementById('cart-footer');
+  if(!cart.length){
+    body.innerHTML='<div class="panel-empty"><div class="panel-empty-icon">🛒</div><div>Your cart is empty</div><small>Add pets to get started!</small></div>';
+    footer.style.display='none';
+    return;
+  }
+  const total=cart.reduce((s,c)=>s+c.pet.price*c.qty,0);
+  body.innerHTML=cart.map(c=>`
+    <div class="cart-item">
+      <div class="cart-item-img" style="background:${rarityBg[c.pet.rarity]||'var(--surface2)'}">
+        <img src="${c.pet.img}" alt="${c.pet.name}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML='<span style=font-size:1.5rem>${c.pet.emoji}</span>'">
+      </div>
+      <div style="flex:1">
+        <div class="cart-item-name">${c.pet.name}</div>
+        <div class="cart-item-meta">${c.pet.rarity}${c.pet.flyable?' · ✈':''}${c.pet.rideable?' · 🏇':''}</div>
+      </div>
+      <span class="cart-item-price">$${(c.pet.price*c.qty).toFixed(2)}</span>
+      <button class="cart-item-remove" onclick="removeFromCart(${c.pet.id})">✕</button>
+    </div>`).join('');
+  document.getElementById('cart-total').textContent='$'+total.toFixed(2);
+  footer.style.display='block';
+}
+function checkout(){
+  showToast('💳 Redirecting to checkout...');
+  navigate('deposit');
+  document.getElementById('cart-panel').classList.remove('open');
+}
+
+// ══════════════════════════════
+//  WISHLIST
+// ══════════════════════════════
+function toggleWishlist(id,btn){
+  const idx=wishlist.indexOf(id);
+  if(idx===-1){wishlist.push(id);btn.classList.add('wishlisted');btn.textContent='♥';showToast('💛 Added to wishlist!');}
+  else{wishlist.splice(idx,1);btn.classList.remove('wishlisted');btn.textContent='♡';showToast('Removed from wishlist');}
+}
+
+// ══════════════════════════════
+//  DETAIL MODAL
+// ══════════════════════════════
+function openDetail(id){
+  const p=pets.find(x=>x.id===id);
+  if(!p) return;
+  const rc=rarityColors[p.rarity]||'#8b90a8';
+  const rb=rarityBg[p.rarity]||'';
+  const prices=[p.price*.7,p.price*.8,p.price*.9,p.price,p.price*1.1,p.price*1.15,p.price*1.2,p.price].map(v=>Math.round(v));
+  const maxP=Math.max(...prices), minP2=Math.min(...prices);
+  const pts=prices.map((v,i)=>{const x=30+i*(540/7),y=150-((v-minP2)/(maxP-minP2+1))*120;return x+','+y;}).join(' ');
+  document.getElementById('detail-title').textContent=p.name;
+  document.getElementById('detail-body').innerHTML=`
+    <div class="detail-hero" style="background:${rb}">
+      <div class="detail-img"><img src="${p.img}" alt="${p.name}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:contain" onerror="this.outerHTML='<span style=font-size:3.5rem>${p.emoji}</span>'"></div>
+      <div class="detail-info">
+        <h2>${p.name}</h2>
+        <div class="detail-price"><span class="dollar">$</span>${p.price}.00</div>
+        <div class="detail-tags">
+          <div class="detail-tag" style="color:${rc}">${p.rarity}</div>
+          <div class="detail-tag">${p.age}</div>
+          ${p.flyable?'<div class="detail-tag">✈ Flyable</div>':''}
+          ${p.rideable?'<div class="detail-tag">🏇 Rideable</div>':''}
+        </div>
+      </div>
+    </div>
+    <div class="detail-stats">
+      <div class="detail-stat"><div class="detail-stat-val">${p.demand}</div><div class="detail-stat-label">Demand</div></div>
+      <div class="detail-stat"><div class="detail-stat-val">${p.offers}</div><div class="detail-stat-label">Offers</div></div>
+      <div class="detail-stat"><div class="detail-stat-val">${p.stock?'In Stock':'Sold Out'}</div><div class="detail-stat-label">Status</div></div>
+    </div>
+    <div class="sparkline-wrap">
+      <div class="sparkline-title">Price History (30 Days)</div>
+      <svg class="sparkline-svg" viewBox="0 0 600 80">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${rc}" stop-opacity="0.3"/><stop offset="100%" stop-color="${rc}" stop-opacity="0"/></linearGradient></defs>
+        <polyline points="${pts} 570,160 30,160" fill="url(#sg)" stroke="none"/>
+        <polyline points="${pts}" fill="none" stroke="${rc}" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-detail-buy" onclick="addToCart(${p.id});closeDetail()">${p.stock?'Buy Now':'Out of Stock'}</button>
+      <button class="btn-detail-cart" onclick="addToCart(${p.id})">+ Cart</button>
+      <button class="btn-detail-cart" onclick="toggleWishlistDirect(${p.id})">♡ Wish</button>
+    </div>`;
+  document.getElementById('detail-overlay').classList.add('show');
+}
+function closeDetail(){document.getElementById('detail-overlay').classList.remove('show');}
+function toggleWishlistDirect(id){
+  const idx=wishlist.indexOf(id);
+  if(idx===-1){wishlist.push(id);showToast('💛 Added to wishlist!');}
+  else{wishlist.splice(idx,1);showToast('Removed from wishlist');}
+}
+
+// ══════════════════════════════
+//  SELL MODAL
+// ══════════════════════════════
+let sellTags=[];
+function openSellModal(){document.getElementById('sell-overlay').classList.add('show');}
+function closeSellModal(){
+  document.getElementById('sell-overlay').classList.remove('show');
+  document.getElementById('sellName').value='';
+  document.getElementById('sellEmojiInput').value='';
+  document.getElementById('sellRarity').value='';
+  document.getElementById('sellAge').value='';
+  document.getElementById('sellPrice').value='';
+  document.getElementById('sellError').textContent='';
+  sellTags=[];
+  document.querySelectorAll('.tag-btn').forEach(b=>b.classList.remove('active'));
+  updateSellPreview();
+}
+function toggleSellTag(btn,tag){
+  btn.classList.toggle('active');
+  if(sellTags.includes(tag)) sellTags=sellTags.filter(t=>t!==tag);
+  else sellTags.push(tag);
+}
+function updateSellPreview(){
+  document.getElementById('sellEmoji').textContent=document.getElementById('sellEmojiInput').value||'🐾';
+  document.getElementById('sellPreviewName').textContent=document.getElementById('sellName').value||'Your Pet';
+  document.getElementById('sellPreviewRarity').textContent=document.getElementById('sellRarity').value||'Select rarity';
+  const pr=parseFloat(document.getElementById('sellPrice').value);
+  document.getElementById('sellPreviewPrice').textContent=pr?'$'+pr.toFixed(2):'';
+}
+function submitSell(){
+  const n=document.getElementById('sellName').value.trim();
+  const r=document.getElementById('sellRarity').value;
+  const a=document.getElementById('sellAge').value;
+  const pr=parseFloat(document.getElementById('sellPrice').value);
+  if(!n||!r||!a||!pr){document.getElementById('sellError').textContent='Please fill all required fields.';return;}
+  const e=document.getElementById('sellEmojiInput').value||'🐾';
+  pets.unshift({id:pets.length+1,name:n,emoji:e,rarity:r,age:a,price:pr,flyable:sellTags.includes('Fly'),rideable:sellTags.includes('Ride'),demand:'New',offers:0,stock:true});
+  closeSellModal();
+  applyFilters();
+  showToast(`✅ ${n} listed for sale!`);
+}
+
+// ══════════════════════════════
+//  AUTH — LOGIN
+// ══════════════════════════════
+function loginUser(){
+  loggedIn=true;
+  const uInput=document.getElementById('auth-username');
+  if(uInput&&uInput.value.trim()) username=uInput.value.trim();
+  document.getElementById('header-guest').classList.add('hidden');
+  document.getElementById('header-loggedin').classList.remove('hidden');
+  const ag=document.getElementById('aff-header-guest');
+  const al=document.getElementById('aff-header-loggedin');
+  if(ag) ag.classList.add('hidden');
+  if(al) al.classList.remove('hidden');
+  const dg=document.getElementById('dep-header-guest');
+  const dl=document.getElementById('dep-header-loggedin');
+  if(dg) dg.classList.add('hidden');
+  if(dl) dl.classList.remove('hidden');
+  updateAllBalanceDisplays();
+  navigate('market');
+  showToast(`👋 Welcome, ${username}!`);
+}
+
+// ══════════════════════════════
+//  PROFILE TABS
+// ══════════════════════════════
+function showProfileTab(tab){
+  document.querySelectorAll('#page-profile .profile-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ══════════════════════════════
+//  SUPPORT
+// ══════════════════════════════
+function toggleAccordion(el){el.classList.toggle('open');}
+function filterFAQ(query){
+  const note=document.getElementById('search-result-note');
+  const span=document.getElementById('search-query-span');
+  if(query){note.style.display='block';span.textContent=query;}
+  else{note.style.display='none';}
+  document.querySelectorAll('.accordion-item').forEach(item=>{
+    const text=item.textContent.toLowerCase();
+    item.style.display=(!query||text.includes(query.toLowerCase()))?'':'none';
+  });
+}
+
+// ══════════════════════════════
+//  WALLET
+// ══════════════════════════════
+const cryptoAddresses={
+  'Bitcoin':'bc1qglwh3xwgda9bBkw4yheff9c8dh2g...',
+  'Ethereum':'0x7f3bA8c3b2D1Ae9fC4...GhK5p',
+  'Litecoin':'LTn7fG4pKl3CqZm9xVyR...',
+  'Tether (USDT)':'TVHAGJfXnBYpFc9Q8d7...'
+};
+function updateCryptoAddress(){
+  const sel=document.getElementById('crypto-currency').value;
+  document.getElementById('btc-address').textContent=cryptoAddresses[sel]||'Address not available';
+}
+function copyAddress(){
+  const addr=document.getElementById('btc-address').textContent;
+  navigator.clipboard?.writeText(addr);
+  showToast('📋 Address copied!');
+}
+
+// ══════════════════════════════
+//  TOAST
+// ══════════════════════════════
+function showToast(msg){
+  const tc=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className='toast';
+  t.textContent=msg;
+  tc.appendChild(t);
+  setTimeout(()=>{t.classList.add('fade-out');setTimeout(()=>t.remove(),300);},2500);
+}
+
+// ══════════════════════════════
+//  AFFILIATE — REAL-TIME SYSTEM
+// ══════════════════════════════
+
+function animateCounter(el, toVal, duration, formatter) {
+  if (!el) return;
+  const fromText = el.textContent.replace(/[$,]/g, '');
+  const fromVal = parseFloat(fromText) || 0;
+  if (fromVal === toVal) return;
+  const start = performance.now();
+  function update(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = formatter(fromVal + (toVal - fromVal) * ease);
+    if (t < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+function updateAffiliateUI() {
+  const refs = document.getElementById('aff-stat-referrals');
+  const sold = document.getElementById('aff-stat-sold');
+  const earn = document.getElementById('aff-stat-earnings');
+  const claim = document.getElementById('aff-stat-claimable');
+  const claimBtn = document.getElementById('aff-claim-btn');
+
+  animateCounter(refs, affState.referrals, 600, v => Math.floor(v).toLocaleString());
+  animateCounter(sold, affState.sold, 600, v => Math.floor(v).toLocaleString());
+  animateCounter(earn, affState.earnings, 800, v => '$' + v.toFixed(2));
+  animateCounter(claim, affState.claimable, 800, v => '$' + v.toFixed(2));
+
+  if (claimBtn) {
+    if (affState.claimable > 0) {
+      claimBtn.style.background = 'var(--green)';
+      claimBtn.style.borderColor = 'var(--green)';
+      claimBtn.style.color = '#111';
+      claimBtn.style.cursor = 'pointer';
+      claimBtn.textContent = 'Claim $' + affState.claimable.toFixed(2);
+    } else {
+      claimBtn.style.background = 'var(--surface3)';
+      claimBtn.style.borderColor = 'var(--border)';
+      claimBtn.style.color = 'var(--muted)';
+      claimBtn.style.cursor = 'not-allowed';
+      claimBtn.textContent = 'No earnings yet';
+    }
+  }
+  updateAffChart();
+}
+
+function addActivityItem(icon, text, amount) {
+  affState.activityLog.unshift({ icon, text, amount, time: Date.now() });
+  if (affState.activityLog.length > 5) affState.activityLog.pop();
+  renderActivityFeed();
+}
+
+function renderActivityFeed() {
+  const feed = document.getElementById('aff-activity-feed');
+  const placeholder = document.getElementById('aff-feed-placeholder');
+  if (!feed) return;
+
+  if (!affState.activityLog.length) {
+    if (placeholder) placeholder.style.display = 'block';
+    return;
+  }
+  if (placeholder) placeholder.style.display = 'none';
+
+  const now = Date.now();
+  feed.innerHTML = affState.activityLog.map((a, i) => {
+    const secs = Math.floor((now - a.time) / 1000);
+    const timeStr = secs < 60 ? secs + 's ago' : Math.floor(secs/60) + 'm ago';
+    return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.28rem 0.4rem;background:var(--bg);border-radius:6px;font-size:0.72rem;${i===0?'animation:slideInActivity .3s ease':''}">
+      <span style="font-size:0.85rem">${a.icon}</span>
+      <span style="flex:1;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.text}</span>
+      ${a.amount ? `<span style="color:var(--green);font-weight:700;flex-shrink:0">+$${a.amount.toFixed(2)}</span>` : ''}
+      <span style="color:var(--muted);font-size:0.62rem;flex-shrink:0">${timeStr}</span>
+    </div>`;
+  }).join('');
+}
+
+function simulateReferralEvent() {
+  const rand = Math.random();
+  const name = affNames[Math.floor(Math.random() * affNames.length)];
+
+  if (rand < 0.35) {
+    // Link click
+    affState.referrals++;
+    addActivityItem('👁', `${name} viewed your link`, null);
+  } else if (rand < 0.65) {
+    // Sale with commission
+    const baseAmt = affSaleAmounts[Math.floor(Math.random() * affSaleAmounts.length)];
+    const commission = parseFloat((baseAmt * affState.commission / 100).toFixed(2));
+    affState.sold++;
+    affState.earnings = parseFloat((affState.earnings + commission).toFixed(2));
+    affState.claimable = parseFloat((affState.claimable + commission).toFixed(2));
+    const item = affItemsList[Math.floor(Math.random() * affItemsList.length)];
+    const hour = new Date().getHours();
+    affState.chartData[hour] = parseFloat((affState.chartData[hour] + commission).toFixed(2));
+    addActivityItem('💰', `${name} bought ${item}`, commission);
+    if (Math.random() > 0.5) showToast(`💰 +$${commission.toFixed(2)} commission earned!`);
+  } else if (rand < 0.85) {
+    // New signup
+    affState.referrals++;
+    addActivityItem('🆕', `${name} signed up via your code`, null);
+    showToast(`🎉 New referral signup: ${name}!`);
+  } else {
+    // Bonus / milestone
+    addActivityItem('🏆', `You reached ${affState.referrals} referrals!`, null);
+  }
+
+  updateAffiliateUI();
+}
+
+function updateAffChart() {
+  const line = document.getElementById('aff-chart-line');
+  const area = document.getElementById('aff-chart-area');
+  const empty = document.getElementById('aff-chart-empty');
+  const subtitle = document.getElementById('aff-chart-subtitle');
+  const legend = document.getElementById('aff-chart-legend');
+  if (!line || !area) return;
+
+  const data = affState.chartData;
+  const total = data.reduce((a,b)=>a+b,0);
+
+  if (total === 0) {
+    if (empty) empty.style.display = 'flex';
+    line.setAttribute('d', 'M0,170 L600,170');
+    area.setAttribute('d', 'M0,170 L600,170 L600,180 L0,180 Z');
+    if (subtitle) subtitle.textContent = 'No data yet — share your code to start earning';
+    if (legend) legend.innerHTML = '';
+    return;
+  }
+
+  if (empty) empty.style.display = 'none';
+  if (subtitle) subtitle.textContent = `Total today: $${total.toFixed(2)} across ${data.filter(v=>v>0).length} hour(s)`;
+
+  const maxVal = Math.max(...data, 0.01);
+  const W = 600, H = 160, pad = 15;
+  const activeHours = data.map((v,i)=>({v,i})).filter(x=>x.v>0);
+
+  let linePath, areaPath;
+  if (activeHours.length === 1) {
+    const h = activeHours[0];
+    const x = (h.i / 23) * (W - 2*pad) + pad;
+    const y = H - ((h.v / maxVal) * (H - 2*pad)) - pad;
+    linePath = `M${pad},${H-pad} L${x},${y} L${W-pad},${H-pad}`;
+    areaPath = linePath + ` L${W-pad},${H+10} L${pad},${H+10} Z`;
+  } else {
+    const points = data.map((v, i) => {
+      const x = (i / 23) * (W - 2*pad) + pad;
+      const y = H - ((v / maxVal) * (H - 2*pad)) - pad;
+      return { x, y };
+    });
+    linePath = points.map((p,i) => (i===0?'M':'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+    areaPath = linePath + ` L${points[23].x},${H+10} L${points[0].x},${H+10} Z`;
+  }
+
+  line.setAttribute('d', linePath);
+  area.setAttribute('d', areaPath);
+
+  // Legend
+  const topHours = data.map((v,i)=>({v,i})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
+  if (legend) {
+    legend.innerHTML = topHours.map(h => `
+      <div style="display:flex;align-items:center;gap:0.3rem;font-size:0.7rem;color:var(--text2)">
+        <span style="width:8px;height:8px;border-radius:2px;background:var(--blue);display:inline-block"></span>
+        ${h.i}:00h — <span style="color:var(--green);font-weight:700">$${h.v.toFixed(2)}</span>
+      </div>`).join('');
+  }
+}
+
+function claimEarnings() {
+  if (affState.claimable <= 0) return;
+  const amt = affState.claimable;
+  affState.claimable = 0;
+  userBalance = parseFloat((userBalance + amt).toFixed(2));
+  updateAllBalanceDisplays();
+  addActivityItem('✅', `Claimed $${amt.toFixed(2)} to wallet`, null);
+  updateAffiliateUI();
+  showToast(`✅ $${amt.toFixed(2)} added to your balance!`);
+}
+
+function toggleChartMode(el) {
+  const modes = ['earnings', 'referrals', 'clicks'];
+  const labels = ['Earnings', 'Sales', 'Clicks'];
+  const lbl = document.getElementById('chart-mode-label');
+  if (!lbl) return;
+  const curr = modes.indexOf(modes.find(m => lbl.textContent.toLowerCase().includes(m.toLowerCase())) || 'earnings');
+  const next = (curr + 1) % modes.length;
+  lbl.textContent = labels[next];
+}
+
+function saveRefCode() {
+  const code = document.getElementById('ref-code')?.value?.trim();
+  if (!code) { showToast('❌ Please enter a referral code first'); return; }
+  affState.hasCode = true;
+  showToast('✅ Code saved! Simulation starting...');
+
+  // Activate live dot
+  const dot = document.getElementById('live-dot');
+  if (dot) {
+    dot.style.background = 'var(--green)';
+    dot.style.animation = 'pulse-dot 1.5s infinite';
+  }
+
+  if (!affState.simulationStarted) {
+    startAffiliateSimulation();
+  }
+}
+
+function startAffiliateSimulation() {
+  if (affState.simulationStarted) return;
+  affState.simulationStarted = true;
+
+  // Activate live dot immediately
+  const dot = document.getElementById('live-dot');
+  if (dot) {
+    dot.style.background = 'var(--green)';
+    dot.style.animation = 'pulse-dot 1.5s infinite';
+  }
+
+  // Schedule random events
+  function scheduleNext() {
+    const delay = 4000 + Math.random() * 6000; // 4-10 seconds
+    setTimeout(() => {
+      simulateReferralEvent();
+      scheduleNext();
+    }, delay);
+  }
+  scheduleNext();
+
+  // Tick "time ago" in feed every second
+  setInterval(renderActivityFeed, 1000);
+
+  // Update date range display
+  const dateEl = document.getElementById('aff-date-range');
+  if (dateEl) {
+    const now = new Date();
+    dateEl.textContent = `📅 ${now.toLocaleDateString('en-GB', {day:'2-digit',month:'short'})}`;
+  }
+}
+
+// ══════════════════════════════
+//  INIT
+// ══════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  applyFilters();
+  updateCartUI();
+  updateDualFill();
+  updateAffiliateUI(); // render $0.00 state
+});
+
+document.getElementById('detail-overlay').addEventListener('click',function(e){
+  if(e.target===this) closeDetail();
+});
+</script>
+</body>
+</html>
